@@ -98,16 +98,14 @@
 .slot[disabled] { background: transparent; border-style: dashed; border-color: var(--color-border); opacity: 0.45; cursor: not-allowed; }
 
 .summary-bar {
-  position: fixed; z-index: 35; inset-inline: var(--sp-3); bottom: calc(var(--bottombar-h) + var(--sp-3));
+  position: fixed; z-index: 35; inset-inline: var(--sp-3); bottom: var(--sp-3); max-width: 900px; margin-inline: auto;
   display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); flex-wrap: wrap;
   padding: var(--sp-4) var(--sp-5); border-radius: var(--radius-lg);
   background: var(--charcoal-800); border: 1px solid var(--pink-alpha-24); box-shadow: var(--shadow-card);
   animation: sheet-in var(--dur) var(--ease);
 }
 .summary-bar__price { font-size: var(--fs-xl); color: var(--color-accent); }
-@media (min-width: 1024px) {
-  .summary-bar { inset-inline-start: calc(var(--sidebar-w) + var(--sp-8)); inset-inline-end: var(--sp-8); bottom: var(--sp-6); }
-}
+
 
 .success { text-align: center; }
 .success__icon { width: 64px; height: 64px; margin: 0 auto var(--sp-4); border-radius: 50%; display: grid; place-items: center; background: var(--color-accent); color: #fff; box-shadow: var(--shadow-glow); }

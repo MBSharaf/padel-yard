@@ -5,13 +5,14 @@ import { navigate } from "../core/router.js";
 import { on, disposer, patch } from "../core/dom.js";
 import { shopApi } from "../services/api.js";
 import { icon } from "../components/icons.js";
-import { PageHeader } from "../components/ui.js";
+import { PageHero } from "../components/ui.js";
+import { img } from "../content/media.js";
 import { openModal, toast, toastError } from "../components/feedback.js";
 
-const ProductArt = (p) => html`
-  <div class="product__art" style="${`--tone:${p.tone}`}">
-    ${icon(p.category === "apparel" ? "bag" : "racket", { size: 56 })}
-  </div>`;
+const PRODUCT_PHOTO = { sh5: "racketBall", sh6: "ball", sh8: "rackets", sh7: "orange" };
+const ProductArt = (p) => PRODUCT_PHOTO[p.id]
+  ? html`<div class="product__art" style="${`--tone:${p.tone}`}"><img src="${img(PRODUCT_PHOTO[p.id], 600)}" alt="${loc(p)}" loading="lazy" /></div>`
+  : html`<div class="product__art" style="${`--tone:${p.tone}`}">${icon(p.category === "apparel" ? "bag" : "racket", { size: 56 })}</div>`;
 
 function Grid(products, cat) {
   return html`<div class="grid grid--4">
@@ -36,7 +37,7 @@ export default {
     this._products = products;
     const user = selectors.user();
     return html`
-      ${PageHeader({ eyebrow: t("shop.eyebrow"), title: t("shop.title"), subtitle: t("shop.subtitle") })}
+      ${PageHero({ image: img("gear", 2000), title: t("shop.title"), subtitle: t("shop.subtitle") })}
       ${user && user.role !== "admin" ? html`
         <div class="card card--accent row row--between">
           <div class="row">${icon("coins")}<div><p class="text-sm muted">${t("shop.balance")}</p><p style="font-size:var(--fs-2xl);font-weight:700" id="balance">${user.coupons}</p></div></div>

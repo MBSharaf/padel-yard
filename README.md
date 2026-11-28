@@ -4,6 +4,7 @@ The new Padel Yard web platform. It handles court booking, open matches, tournam
 
 - **Frontend (this repo, now):** plain HTML + CSS + JavaScript (ES modules). There is no build step and no dependencies. It is structured so it can move to **React** at any time (see [`docs/REACT_MIGRATION.md`](docs/REACT_MIGRATION.md)).
 - **Backend (next):** ASP.NET Core Web API + SQL Server. The contract the backend must implement is in [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md).
+- **Design:** Apple-inspired website (thin translucent nav, black 3D stage, alternating charcoal/silver bands, edge-bleeding carousels, sticky storytelling) — the admin dashboard is a separate shell. 3D: Three.js; scroll animation: GSAP ScrollTrigger (both loaded from jsDelivr via an import map, no install). Fonts: Alexandria (display) + IBM Plex Sans Arabic (text). Photos: Unsplash (free licence) — see `src/content/media.js`.
 - **Until the backend exists**, the frontend runs against a built-in **mock API** (`src/mocks/`) that behaves like the real one and keeps its data in `localStorage`.
 
 > الواجهة الجديدة لموقع Padel Yard: حجز ملاعب، ماتشات مفتوحة، بطولات، ترتيب، أكاديمية، متجر مكافآت، ولوحة تحكم للإدارة.
@@ -57,7 +58,8 @@ src/
   core/                    html templating, router, store, i18n, DOM helpers
   services/                config, HTTP client, domain APIs (one function = one endpoint)
   mocks/                   mock API + seed data (delete when the backend is live)
-  components/              reusable UI (pure functions: props → html)
+  components/              reusable UI (pure functions: props → html), Carousel, Hero3D (Three.js)
+  content/media.js         photography map (swap for Padel Yard's own photos)
   pages/                   one file per screen (+ pages/admin/*)
   locales/                 ar.js, en.js
 docs/                      analysis, architecture, API contract, React migration
@@ -68,7 +70,8 @@ tools/                     dev server, i18n checker
 
 | Area | Route | What it does |
 |------|-------|--------------|
-| Home | `#/` | Hero, quick actions, featured tournament, open matches, locations |
+| Home | `#/` | 3D racket & ball hero driven by scroll, chapter nav, offers carousel (autoplay + pause), venues carousel with photos and tilt hover, 3-step booking story with sticky phone, Apple-style tiles, matches carousel, parallax finale |
+| Offers | `#/offers` | Current promotions with copyable codes |
 | **Court booking** | `#/book` | Location → day → duration → live slot grid (peak/off-peak) → checkout (card / wallet / pay at venue) → booking code, calendar file, WhatsApp invite. Optional "open as public match". |
 | Open matches | `#/matches`, `#/matches/:id`, `#/matches/new` | Filter by level/status, join/leave, line-up by team, host a match (books the court) |
 | Tournaments | `#/tournaments`, `#/tournaments/:id` | Filters, register with a partner (level-cap check), roster, group tables, knockout bracket, champion |

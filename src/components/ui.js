@@ -94,3 +94,14 @@ export function CourtArt({ tone = "var(--pink-500)" } = {}) {
       <circle cx="128" cy="40" r="5" fill="${tone}"/>
     </svg>`;
 }
+
+/** Full-bleed photo header for inner website pages (Apple-style product page intro). */
+export function PageHero({ image, title, subtitle, actions }) {
+  return html`
+    <header class="page-hero">
+      <img class="page-hero__img" src="${image}" alt="" />
+      <h1 tabindex="-1">${title}</h1>
+      ${subtitle ? html`<p>${subtitle}</p>` : ""}
+      ${actions ? html`<div class="row">${actions}</div>` : ""}
+    </header>`;
+}

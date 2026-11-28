@@ -195,3 +195,22 @@ export const NOTIFICATIONS = [
   { id: "n2", type: "tournament", text: "Registration is open for PY's Tournament (5th)", textAr: "التسجيل مفتوح في بطولة بادل يارد الخامسة", link: "/tournaments/t5", at: dayOffset(-1) },
   { id: "n3", type: "points", text: "You earned +5 points and 2 coupons", textAr: "كسبت 5 نقط و2 كوبون", link: "/profile", at: dayOffset(-5) },
 ];
+
+/* ---------- Offers (PLACEHOLDER — to be confirmed by Padel Yard) ---------- */
+export const OFFERS = [
+  { id: "of-morning", image: "smash", tag: "morning", discount: 30, code: "MORNING30", link: "/book",
+    title: "Morning sessions, 30% off", titleAr: "ماتشات الصبح بخصم 30%",
+    text: "Every weekday before 3 PM, at all locations.", textAr: "كل أيام الأسبوع قبل الساعة 3 العصر، في كل الفروع." },
+  { id: "of-bundle", image: "rackets", tag: "bundle", discount: null, code: "TEN4EIGHT", link: "/book",
+    title: "10 hours for the price of 8", titleAr: "10 ساعات بسعر 8",
+    text: "A prepaid bundle you can use with friends, valid for 60 days.", textAr: "باقة مدفوعة مقدماً تلعب بيها مع صحابك، صالحة 60 يوم." },
+  { id: "of-academy", image: "player", tag: "academy", discount: 20, code: "FIRSTMONTH", link: "/academy",
+    title: "First academy month, 20% off", titleAr: "أول شهر في الأكاديمية بخصم 20%",
+    text: "Any program, any level. Includes a free assessment session.", textAr: "أي برنامج وأي مستوى، ومعاه حصة تقييم مجانية." },
+  { id: "of-ladies", image: "squad", tag: "ladies", discount: 25, code: "LADIES25", link: "/book?location=loc-capital",
+    title: "Ladies' night, Wednesdays", titleAr: "ليلة السيدات كل أربع",
+    text: "25% off every court from 8 to 10 PM at Capital Hub.", textAr: "خصم 25% على كل الملاعب من 8 لـ 10 بالليل في كابيتال هب." },
+  { id: "of-friend", image: "handshake", tag: "friends", discount: null, code: "BRINGAFRIEND", link: "/sign-up",
+    title: "Bring a friend, both get 5 coupons", titleAr: "هات صاحبك وخدوا 5 كوبونات",
+    text: "When your friend plays their first match.", textAr: "أول ما صاحبك يلعب أول ماتش له." },
+];

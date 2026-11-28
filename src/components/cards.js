@@ -3,6 +3,7 @@ import { html } from "../core/html.js";
 import { t, loc, fmt } from "../core/i18n.js";
 import { icon } from "./icons.js";
 import { Avatar, LevelBadge, StatusBadge, Meta } from "./ui.js";
+import { tournamentImg } from "../content/media.js";
 
 export function MatchCard(m) {
   const slots = Array.from({ length: m.maxPlayers }, (_, i) => m.players[i]);
@@ -38,7 +39,8 @@ export function TournamentCard(tn) {
   const pct = Math.round((tn.teamsCount / tn.maxTeams) * 100);
   return html`
     <article class="card card--hover ${tn.status === "registration_open" ? "card--accent" : ""}">
-      <div class="row row--between">${LevelBadge(tn.level)} ${StatusBadge(tn.status)}</div>
+      <div class="card-media"><img src="${tournamentImg(tn.id, 800)}" alt="" loading="lazy" />${StatusBadge(tn.status)}</div>
+      <div class="row row--between">${LevelBadge(tn.level)}</div>
       <h3 class="card__title mt-4">${loc(tn)}</h3>
       <div class="card__meta">
         ${Meta(t("common.date"), fmt.date(tn.startsAt, { day: "numeric", month: "short", year: "numeric" }))}

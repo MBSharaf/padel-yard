@@ -16,6 +16,7 @@ export const routes = [
   { path: "/players/:id", load: () => import("./pages/Profile.js") },
   { path: "/academy", load: () => import("./pages/Academy.js") },
   { path: "/shop", load: () => import("./pages/Shop.js") },
+  { path: "/offers", load: () => import("./pages/Offers.js") },
   { path: "/more", load: () => import("./pages/More.js") },
   { path: "/profile", load: () => import("./pages/Profile.js"), auth: true },
   { path: "/sign-in", load: () => import("./pages/SignIn.js") },

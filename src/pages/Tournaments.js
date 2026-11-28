@@ -2,7 +2,8 @@ import { html } from "../core/html.js";
 import { t } from "../core/i18n.js";
 import { on, disposer, patch } from "../core/dom.js";
 import { tournamentsApi } from "../services/api.js";
-import { PageHeader, Chips, levelOptions, Skeleton, EmptyState } from "../components/ui.js";
+import { PageHero, Chips, levelOptions, Skeleton, EmptyState } from "../components/ui.js";
+import { img } from "../content/media.js";
 import { TournamentCard } from "../components/cards.js";
 import { toastError } from "../components/feedback.js";
 
@@ -19,7 +20,7 @@ export default {
 
   render() {
     return html`
-      ${PageHeader({ eyebrow: t("tournaments.eyebrow"), title: t("tournaments.title"), subtitle: t("tournaments.subtitle") })}
+      ${PageHero({ image: img("handshake", 2000), title: t("tournaments.title"), subtitle: t("tournaments.subtitle") })}
       <div class="filters">
         ${Chips({ name: "level", options: levelOptions(), value: "all" })}
         ${Chips({ name: "status", options: statusOptions(), value: "all" })}

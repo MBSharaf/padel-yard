@@ -5,7 +5,8 @@ import { on, disposer, patch } from "../core/dom.js";
 import { academyApi } from "../services/api.js";
 import { config } from "../services/config.js";
 import { icon } from "../components/icons.js";
-import { PageHeader, initials } from "../components/ui.js";
+import { initials } from "../components/ui.js";
+import { img } from "../content/media.js";
 import { openModal, toast, toastError } from "../components/feedback.js";
 
 const CATEGORIES = ["private", "duo", "group", "fitness"];
@@ -56,23 +57,21 @@ export default {
     this._data = { programs, coaches };
     const tab = query.tab || "programs";
     return html`
-      <section class="hero hero--academy">
-        <div class="hero__content">
-          <p class="eyebrow">${t("nav.academy")}</p>
-          <h1 class="hero__title" tabindex="-1">${t("academy.heroTitle")}</h1>
-          <p class="hero__text">${t("academy.heroText")}</p>
-          <div class="row mt-6">
+      <header class="page-hero page-hero--tall">
+        <img class="page-hero__img" src="${img("player", 2000)}" alt="" />
+          <h1 tabindex="-1">${t("academy.heroTitle")}</h1>
+          <p>${t("academy.heroText")}</p>
+          <div class="row">
             <button class="btn btn--primary" data-action="trial">${t("academy.freeTrial")}</button>
             <a class="btn btn--secondary" href="${"https://wa.me/" + config.WHATSAPP_NUMBER}" target="_blank" rel="noopener">${icon("whatsapp")} ${t("academy.whatsapp")}</a>
           </div>
-        </div>
-        <div class="hero__stats">
+      </header>
+      <div class="hero__stats academy-stats">
           <div><strong>${fmt.number(stats.playersTrained)}+</strong><span>${t("academy.statPlayers")}</span></div>
           <div><strong>${stats.coaches}</strong><span>${t("academy.statCoaches")}</span></div>
           <div><strong>${stats.courts}</strong><span>${t("academy.statCourts")}</span></div>
           <div><strong>${stats.years}</strong><span>${t("academy.statYears")}</span></div>
-        </div>
-      </section>
+      </div>
 
       <div class="tabs mt-8" role="tablist">
         <button class="${cx({ "is-active": tab === "programs" })}" data-action="tab" data-value="programs">${t("academy.programs")}</button>

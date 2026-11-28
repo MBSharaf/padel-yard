@@ -5,7 +5,8 @@ import { navigate } from "../core/router.js";
 import { on, disposer, patch } from "../core/dom.js";
 import { locationsApi, bookingsApi } from "../services/api.js";
 import { icon } from "../components/icons.js";
-import { PageHeader, Skeleton, EmptyState, LevelBadge } from "../components/ui.js";
+import { PageHero, Skeleton, EmptyState, LevelBadge } from "../components/ui.js";
+import { img, locationImg } from "../content/media.js";
 import { openModal, toast, toastError } from "../components/feedback.js";
 
 const DURATIONS = [60, 90, 120];
@@ -89,14 +90,14 @@ export default {
     const locationId = locations.some((l) => l.id === query.location) ? query.location : locations[0].id;
     const days = dates();
     return html`
-      ${PageHeader({ eyebrow: t("booking.eyebrow"), title: t("booking.title"), subtitle: t("booking.subtitle") })}
+      ${PageHero({ image: img("courtBlue", 2000), title: t("booking.title"), subtitle: t("booking.subtitle") })}
       <div class="booking" data-location="${locationId}">
         <section class="booking__step">
           <h2 class="step-title"><span>1</span> ${t("booking.pickLocation")}</h2>
           <div class="chips" id="loc-chips">
             ${locations.map((l) => html`
               <button class="${cx("chip chip--loc", { "is-active": l.id === locationId })}" data-action="pick-location" data-id="${l.id}">
-                <strong>${loc(l)}</strong><span class="text-xs">${loc(l, "area")} · ${t("home.courtsCount", { n: l.courts })}</span>
+                <img src="${locationImg(l.id, 200)}" alt="" /><span><strong>${loc(l)}</strong><span class="text-xs">${loc(l, "area")} · ${t("home.courtsCount", { n: l.courts })}</span></span>
               </button>`)}
           </div>
         </section>

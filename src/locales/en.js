@@ -4,6 +4,7 @@ export default {
     location: "Location", pts: "pts", search: "Search", time: "Time", today: "Today", tomorrow: "Tomorrow", viewAll: "View all",
   },
   nav: {
+    offers: "Offers", bookShort: "Book", menu: "Menu", website: "Website", viewSite: "View website",
     main: "Main navigation", home: "Home", book: "Book a court", matches: "Matches", tournaments: "Tournaments", rankings: "Rankings",
     academy: "Academy", shop: "Rewards shop", more: "More", profile: "My profile", signIn: "Sign in", signOut: "Sign out",
     language: "Language", admin: "Admin", dashboard: "Dashboard", adminBookings: "Bookings", adminCourts: "Courts & pricing",
@@ -17,6 +18,7 @@ export default {
     refunded: "Refunded", registration_open: "Registration open", upcoming: "Upcoming", ongoing: "Live now",
   },
   home: {
+    perHour: "/hr",
     eyebrow: "Padel Yard · Cairo", welcomeBack: "Welcome back, {name}",
     title1: "Where every", title2: "match", title3: "means more.",
     subtitle: "Book a court in seconds, join open matches at your level, climb the official rankings and earn rewards with every game.",
@@ -162,5 +164,26 @@ export default {
   },
   errors: {
     generic: "Something went wrong. Please try again.", notFound: "Page not found", notFoundText: "This page went out of the court.",
+  },
+  footer: { play: "Play", compete: "Compete", learn: "Train & shop", account: "Account", cairo: "Cairo, Egypt" },
+  carousel: { goTo: "Go to slide {n}", pause: "Pause", play: "Play", prev: "Previous", next: "Next" },
+  home2: {
+    title: "Padel Yard.", titleUser: "Ready, {name}?", lead: "Padel courts in Maadi and Mokattam. Book one in under a minute.",
+    title2: "Every match counts.", lead2: "Play, earn points, climb the rankings.",
+    offersTitle: "This season's offers.", allOffers: "All offers",
+    venuesTitle: "Pick your court.", seeAvailability: "See availability",
+    storyTitle: "Booked in three taps.",
+    step1: "Choose where you play", step1Text: "Five locations across Maadi and Mokattam, with live availability for every court.",
+    step2: "Pick a time that's free", step2Text: "Green slots are open. Peak hours are marked so you see the price before you tap.",
+    step3: "Show your code, play", step3Text: "Pay by card or wallet, or at the venue. Your booking code is ready instantly.",
+    rankTitle: "Climb from D to A.", rankText: "Official points from every tournament. See where you stand.",
+    shopCta: "Browse the shop",
+    matchesTitle: "Matches looking for players.",
+    finaleTitle: "Your court is waiting.", finaleText: "Pick a time tonight and bring three friends, or find them here.",
+  },
+  offers: {
+    title: "Offers", subtitle: "Ways to play more for less. Use the code at checkout or show it at reception.",
+    use: "Use offer", code: "Code", copy: "Copy code", copied: "Code {code} copied",
+    terms: "Offers can't be combined. Padel Yard may change or end an offer at any time.",
   },
 };

@@ -4,7 +4,8 @@ import { selectors } from "../core/store.js";
 import { on, disposer, patch } from "../core/dom.js";
 import { rankingsApi } from "../services/api.js";
 import { icon } from "../components/icons.js";
-import { PageHeader, Chips, levelOptions, Avatar, LevelBadge, EmptyState } from "../components/ui.js";
+import { PageHero, Chips, levelOptions, Avatar, LevelBadge, EmptyState } from "../components/ui.js";
+import { img } from "../content/media.js";
 import { toastError } from "../components/feedback.js";
 
 function Movement(n) {
@@ -53,8 +54,8 @@ export default {
 
   render() {
     return html`
-      ${PageHeader({
-        eyebrow: t("rankings.eyebrow"), title: t("rankings.title"), subtitle: t("rankings.subtitle"),
+      ${PageHero({
+        image: img("overhead", 2000), title: t("rankings.title"), subtitle: t("rankings.subtitle"),
         actions: html`<a class="btn btn--secondary" href="#/rankings/rules">${icon("info")} ${t("rankings.rules")}</a>`,
       })}
       <div class="filters">

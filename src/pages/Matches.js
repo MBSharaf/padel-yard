@@ -3,7 +3,8 @@ import { t } from "../core/i18n.js";
 import { on, disposer, patch } from "../core/dom.js";
 import { matchesApi } from "../services/api.js";
 import { icon } from "../components/icons.js";
-import { PageHeader, Chips, levelOptions, Skeleton, EmptyState } from "../components/ui.js";
+import { PageHero, Chips, levelOptions, Skeleton, EmptyState } from "../components/ui.js";
+import { img } from "../content/media.js";
 import { MatchCard } from "../components/cards.js";
 import { toastError } from "../components/feedback.js";
 
@@ -26,8 +27,8 @@ export default {
     const level = query.level || "all";
     const status = query.status || "open";
     return html`
-      ${PageHeader({
-        eyebrow: t("matches.eyebrow"), title: t("matches.title"), subtitle: t("matches.subtitle"),
+      ${PageHero({
+        image: img("squad", 2000), title: t("matches.title"), subtitle: t("matches.subtitle"),
         actions: html`<a class="btn btn--primary" href="#/matches/new">${icon("plus")} ${t("matches.host")}</a>`,
       })}
       <div class="filters">

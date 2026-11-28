@@ -1,110 +1,252 @@
+/**
+ * Home — the public website landing page (Apple-style: black 3D stage, alternating
+ * charcoal / silver bands, edge-bleeding carousels, sticky storytelling).
+ */
 import { html } from "../core/html.js";
 import { t, loc, fmt } from "../core/i18n.js";
 import { selectors } from "../core/store.js";
-import { matchesApi, tournamentsApi, locationsApi } from "../services/api.js";
+import { disposer } from "../core/dom.js";
+import { scrollScene, brightenHeadlines, tilt, prefersReducedMotion } from "../core/motion.js";
+import { matchesApi, tournamentsApi, locationsApi, offersApi } from "../services/api.js";
+import { img, locationImg, tournamentImg } from "../content/media.js";
 import { icon } from "../components/icons.js";
-import { MatchCard, TournamentCard } from "../components/cards.js";
-import { CourtArt } from "../components/ui.js";
+import { Carousel, mountCarousels } from "../components/Carousel.js";
+import { MatchCard, prizeText } from "../components/cards.js";
+import { LevelBadge } from "../components/ui.js";
+import { mountHero3D } from "../components/Hero3D.js";
+
+const CHAPTERS = [
+  { to: "/book", ic: "calendar", k: "book" },
+  { to: "/matches", ic: "racket", k: "matches" },
+  { to: "/tournaments", ic: "trophy", k: "tournaments" },
+  { to: "/rankings", ic: "chart", k: "rankings" },
+  { to: "/academy", ic: "academy", k: "academy" },
+  { to: "/offers", ic: "tag", k: "offers" },
+  { to: "/shop", ic: "bag", k: "shop" },
+];
+
+const OfferSlide = (o) => html`
+  <article class="offer">
+    <img class="offer__img" src="${img(o.image, 1800)}" alt="" loading="lazy" />
+    <div class="offer__shade"></div>
+    <div class="offer__body">
+      ${o.discount ? html`<p class="offer__discount"><span class="ltr">-${o.discount}%</span></p>` : ""}
+      <h3 class="offer__title">${loc(o, "title")}</h3>
+      <p class="offer__text">${loc(o, "text")}</p>
+      <div class="row mt-6">
+        <a class="btn btn--primary" href="${"#" + o.link}">${t("offers.use")}</a>
+        <span class="offer__code">${t("offers.code")} <strong>${o.code}</strong></span>
+      </div>
+    </div>
+  </article>`;
+
+const LocationSlide = (l) => html`
+  <a class="venue" href="${"#/book?location=" + l.id}" data-tilt>
+    <div class="venue__media"><img src="${locationImg(l.id, 900)}" alt="${loc(l)}" loading="lazy" /><span class="venue__glare"></span></div>
+    <div class="venue__body">
+      <p class="venue__area">${loc(l, "area")}</p>
+      <h3 class="venue__name">${loc(l)}</h3>
+      <p class="venue__meta">${t("home.courtsCount", { n: l.courts })} · ${t("home.from")} ${fmt.money(l.offPeakPrice)} ${t("home.perHour")}</p>
+      <span class="venue__cta">${t("home.bookHere")} ${icon("chevronRight", { size: 16, className: "flip-rtl" })}</span>
+    </div>
+  </a>`;
+
+const Phone = () => html`
+  <div class="phone" aria-hidden="true">
+    <div class="phone__notch"></div>
+    <div class="phone__screen" data-screen="0">
+      <p class="phone__title">${t("booking.pickLocation")}</p>
+      ${["courtBlue", "fence", "squad"].map((k, i) => html`<div class="phone__loc ${i === 0 ? "is-on" : ""}"><img src="${img(k, 200)}" alt="" /><span></span></div>`)}
+    </div>
+    <div class="phone__screen" data-screen="1">
+      <p class="phone__title">${t("booking.pickTime")}</p>
+      <div class="phone__slots">${Array.from({ length: 12 }, (_, i) => html`<span class="${i === 7 ? "is-on" : i % 4 === 1 ? "is-off" : ""}">${17 + Math.floor(i / 2)}:${i % 2 ? "30" : "00"}</span>`)}</div>
+    </div>
+    <div class="phone__screen" data-screen="2">
+      <div class="phone__check">${icon("check", { size: 30 })}</div>
+      <p class="phone__title" style="text-align:center">${t("booking.successTitle")}</p>
+      <div class="phone__ticket"><span>PY-4821</span>${icon("qr", { size: 46 })}</div>
+    </div>
+  </div>`;
 
 export default {
   title: () => t("nav.home"),
 
   async render() {
-    const [matches, tournaments, locations] = await Promise.all([
-      matchesApi.list({ status: "open" }),
-      tournamentsApi.list(),
-      locationsApi.list(),
+    const [matches, tournaments, locations, offers] = await Promise.all([
+      matchesApi.list({ status: "open" }), tournamentsApi.list(), locationsApi.list(), offersApi.list(),
     ]);
     const featured = tournaments.find((x) => x.status === "registration_open") || tournaments[0];
     const user = selectors.user();
-    const totalCourts = locations.reduce((s, l) => s + l.courts, 0);
 
     return html`
-      <section class="hero">
-        <div class="hero__content">
-          <p class="eyebrow">${user ? t("home.welcomeBack", { name: loc(user).split(" ")[0] }) : t("home.eyebrow")}</p>
-          <h1 class="hero__title" tabindex="-1">${t("home.title1")} <span class="accent">${t("home.title2")}</span> ${t("home.title3")}</h1>
-          <p class="hero__text">${t("home.subtitle")}</p>
-          <div class="row mt-6">
-            <a href="#/book" class="btn btn--primary">${icon("calendar")} ${t("home.ctaBook")}</a>
-            <a href="#/matches" class="btn btn--secondary">${icon("racket")} ${t("home.ctaMatch")}</a>
+      <section class="stage" id="stage">
+        <div class="stage__canvas" id="hero3d"><img class="stage__fallback" src="${img("racketBall", 1600)}" alt="" /></div>
+        <div class="stage__copy stage__copy--a">
+          <h1 class="stage__title" tabindex="-1">${user ? t("home2.titleUser", { name: loc(user).split(" ")[0] }) : t("home2.title")}</h1>
+          <p class="stage__lead">${t("home2.lead")}</p>
+          <div class="stage__ctas">
+            <a href="#/book" class="btn btn--primary btn--lg">${t("home.ctaBook")}</a>
+            <a href="#/matches" class="link-chevron">${t("home.ctaMatch")} ${icon("chevronRight", { size: 18, className: "flip-rtl" })}</a>
           </div>
         </div>
-        <div class="hero__stats">
-          <div><strong>${locations.length}</strong><span>${t("home.statLocations")}</span></div>
-          <div><strong>${totalCourts}</strong><span>${t("home.statCourts")}</span></div>
-          <div><strong>${tournaments.length}+</strong><span>${t("home.statTournaments")}</span></div>
+        <div class="stage__copy stage__copy--b" aria-hidden="true">
+          <p class="stage__title stage__title--b">${t("home2.title2")}</p>
+          <p class="stage__lead">${t("home2.lead2")}</p>
+        </div>
+        <div class="stage__hint" aria-hidden="true"><span></span></div>
+      </section>
+
+      <nav class="chapters" aria-label="${t("nav.main")}">
+        <ul>
+          ${CHAPTERS.map((c) => html`<li><a href="${"#" + c.to}"><span class="chapters__icon">${icon(c.ic)}</span><span>${t(`nav.${c.k}`)}</span></a></li>`)}
+        </ul>
+      </nav>
+
+      <section class="band band--dark">
+        <div class="band__head">
+          <h2 class="band__title" data-brighten>${t("home2.offersTitle")}</h2>
+          <a class="link-chevron" href="#/offers">${t("home2.allOffers")} ${icon("chevronRight", { size: 16, className: "flip-rtl" })}</a>
+        </div>
+        ${Carousel({ id: "offers", label: t("home2.offersTitle"), slides: offers.map(OfferSlide), variant: "hero", autoplay: 6000 })}
+      </section>
+
+      <section class="band band--light">
+        <div class="band__head">
+          <h2 class="band__title" data-brighten>${t("home2.venuesTitle")}</h2>
+          <a class="link-chevron" href="#/book">${t("home2.seeAvailability")} ${icon("chevronRight", { size: 16, className: "flip-rtl" })}</a>
+        </div>
+        ${Carousel({ id: "venues", label: t("home2.venuesTitle"), slides: locations.map(LocationSlide), variant: "cards", dots: false })}
+      </section>
+
+      <section class="story" id="story">
+        <div class="story__inner">
+          <div class="story__visual">${Phone()}</div>
+          <div class="story__steps">
+            <h2 class="band__title" data-brighten>${t("home2.storyTitle")}</h2>
+            ${[0, 1, 2].map((i) => html`
+              <div class="story__step" data-step="${i}">
+                <span class="story__num">${i + 1}</span>
+                <h3>${t(`home2.step${i + 1}`)}</h3>
+                <p>${t(`home2.step${i + 1}Text`)}</p>
+              </div>`)}
+            <a href="#/book" class="btn btn--primary btn--lg">${t("home.ctaBook")}</a>
+          </div>
         </div>
       </section>
 
-      <section class="quick grid grid--3 mt-6">
-        ${[
-          { to: "/book", ic: "calendar", k: "book" },
-          { to: "/matches/new", ic: "plus", k: "host" },
-          { to: "/rankings", ic: "chart", k: "rank" },
-        ].map((q) => html`
-          <a href="${"#" + q.to}" class="card card--hover quick__item">
-            <span class="quick__icon">${icon(q.ic)}</span>
-            <span><strong>${t(`home.quick.${q.k}.title`)}</strong><span class="text-sm muted" style="display:block">${t(`home.quick.${q.k}.text`)}</span></span>
-          </a>`)}
-      </section>
-
-      ${featured ? html`
-        <section class="mt-8">
-          <div class="row row--between"><h2 class="section-title">${t("home.featuredTournament")}</h2><a class="text-sm accent" href="#/tournaments">${t("common.viewAll")}</a></div>
-          <div class="grid grid--2">${TournamentCard(featured)}
-            <div class="card stack">
-              <p class="eyebrow">${t("home.howPoints")}</p>
-              <p class="muted">${t("home.howPointsText")}</p>
-              <ul class="checklist">
-                <li>${icon("check")} ${t("home.points1")}</li>
-                <li>${icon("check")} ${t("home.points2")}</li>
-                <li>${icon("check")} ${t("home.points3")}</li>
-              </ul>
-              <a class="btn btn--outline" href="#/rankings/rules">${t("rankings.rules")}</a>
+      <section class="band band--light">
+        <div class="tiles">
+          ${featured ? html`
+            <a class="tile tile--dark tile--wide" href="${"#/tournaments/" + featured.id}">
+              <img class="tile__img" src="${tournamentImg(featured.id, 1600)}" alt="" loading="lazy" />
+              <div class="tile__body">
+                <div class="row" style="justify-content:center">${LevelBadge(featured.level)}</div>
+                <h3 class="tile__title">${loc(featured)}</h3>
+                <p class="tile__text">${fmt.dateLong(featured.startsAt)} · ${loc(featured.location)}</p>
+                <p class="tile__text">${prizeText(featured.prize)}</p>
+                <div class="tile__ctas"><span class="btn btn--primary btn--sm">${featured.status === "registration_open" ? t("tournaments.register") : t("tournaments.view")}</span></div>
+              </div>
+            </a>` : ""}
+          <a class="tile tile--light" href="#/academy">
+            <div class="tile__body">
+              <h3 class="tile__title">${t("home.academyTitle")}</h3>
+              <p class="tile__text">${t("home.academyText")}</p>
+              <div class="tile__ctas"><span class="link-chevron">${t("home.learnMore")} ${icon("chevronRight", { size: 16, className: "flip-rtl" })}</span></div>
             </div>
+            <img class="tile__img tile__img--bottom" src="${img("player", 1200)}" alt="" loading="lazy" />
+          </a>
+          <a class="tile tile--dark" href="#/rankings">
+            <img class="tile__img" src="${img("reach", 1200)}" alt="" loading="lazy" />
+            <div class="tile__body">
+              <h3 class="tile__title">${t("home2.rankTitle")}</h3>
+              <p class="tile__text">${t("home2.rankText")}</p>
+              <div class="tile__ctas"><span class="link-chevron">${t("rankings.viewRankings")} ${icon("chevronRight", { size: 16, className: "flip-rtl" })}</span></div>
+            </div>
+          </a>
+          <a class="tile tile--light tile--wide" href="#/shop">
+            <div class="tile__body">
+              <h3 class="tile__title">${t("home.shopTitle")}</h3>
+              <p class="tile__text">${t("home.shopText")}</p>
+              <div class="tile__ctas"><span class="link-chevron">${t("home2.shopCta")} ${icon("chevronRight", { size: 16, className: "flip-rtl" })}</span></div>
+            </div>
+            <img class="tile__img tile__img--bottom" src="${img("rackets", 1600)}" alt="" loading="lazy" />
+          </a>
+        </div>
+      </section>
+
+      ${matches.length ? html`
+        <section class="band band--dark">
+          <div class="band__head">
+            <h2 class="band__title" data-brighten>${t("home2.matchesTitle")}</h2>
+            <a class="link-chevron" href="#/matches">${t("common.viewAll")} ${icon("chevronRight", { size: 16, className: "flip-rtl" })}</a>
           </div>
+          ${Carousel({ id: "matches", label: t("home2.matchesTitle"), slides: matches.map(MatchCard), variant: "cards", dots: false })}
         </section>` : ""}
 
-      <section class="mt-8">
-        <div class="row row--between"><h2 class="section-title">${t("home.openMatches")}</h2><a class="text-sm accent" href="#/matches">${t("common.viewAll")}</a></div>
-        <div class="grid grid--3">${matches.slice(0, 3).map(MatchCard)}</div>
-      </section>
-
-      <section class="mt-8">
-        <h2 class="section-title">${t("home.locations")}</h2>
-        <div class="grid grid--3">
-          ${locations.map((l) => html`
-            <article class="card location-card">
-              ${CourtArt()}
-              <div class="mt-4 row row--between">
-                <div>
-                  <h3 class="card__title">${loc(l)}</h3>
-                  <p class="text-sm muted">${icon("pin", { size: 14, className: "inline-icon" })} ${loc(l, "area")} · ${t("home.courtsCount", { n: l.courts })}</p>
-                </div>
-                <span class="text-xs subtle">${t("home.from")} ${fmt.money(l.offPeakPrice)}</span>
-              </div>
-              <div class="row mt-4">
-                <a class="btn btn--primary btn--sm" href="${"#/book?location=" + l.id}">${t("home.bookHere")}</a>
-                <a class="btn btn--ghost btn--sm" target="_blank" rel="noopener" href="${"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(l.mapsQuery)}">${icon("pin")} ${t("home.directions")}</a>
-              </div>
-            </article>`)}
+      <section class="finale">
+        <img class="finale__img" src="${img("rally", 2000)}" alt="" loading="lazy" />
+        <div class="finale__shade"></div>
+        <div class="finale__body">
+          <h2 class="finale__title">${t("home2.finaleTitle")}</h2>
+          <p class="finale__text">${t("home2.finaleText")}</p>
+          <div class="stage__ctas"><a class="btn btn--primary btn--lg" href="#/book">${t("home.ctaBook")}</a>
+            ${user ? "" : html`<a class="link-chevron" href="#/sign-up">${t("auth.createAccount")} ${icon("chevronRight", { size: 18, className: "flip-rtl" })}</a>`}</div>
         </div>
-      </section>
-
-      <section class="grid grid--2 mt-8">
-        <a href="#/academy" class="card card--hover promo">
-          <p class="eyebrow">${t("nav.academy")}</p>
-          <h3 class="card__title mt-2">${t("home.academyTitle")}</h3>
-          <p class="muted text-sm mt-2">${t("home.academyText")}</p>
-          <span class="accent text-sm mt-4" style="display:inline-flex;gap:6px;align-items:center">${t("home.learnMore")} ${icon("arrowRight", { size: 16, className: "flip-rtl" })}</span>
-        </a>
-        <a href="#/shop" class="card card--hover promo">
-          <p class="eyebrow">${t("nav.shop")}</p>
-          <h3 class="card__title mt-2">${t("home.shopTitle")}</h3>
-          <p class="muted text-sm mt-2">${t("home.shopText")}</p>
-          <span class="accent text-sm mt-4" style="display:inline-flex;gap:6px;align-items:center">${t("home.learnMore")} ${icon("arrowRight", { size: 16, className: "flip-rtl" })}</span>
-        </a>
       </section>`;
+  },
+
+  mount(root) {
+    const d = disposer();
+    d.add(mountCarousels(root));
+    d.add(tilt(root));
+
+    // 3D hero
+    let hero = null;
+    let alive = true;
+    mountHero3D(root.querySelector("#hero3d")).then((h) => { if (alive) hero = h; else h.dispose(); });
+    d.add(() => { alive = false; hero?.dispose(); });
+
+    // Story: the active step drives which phone screen shows (works without GSAP too).
+    const steps = [...root.querySelectorAll(".story__step")];
+    const screens = [...root.querySelectorAll(".phone__screen")];
+    const activate = (i) => {
+      steps.forEach((s, j) => s.classList.toggle("is-active", j === i));
+      screens.forEach((s, j) => s.classList.toggle("is-active", j === i));
+    };
+    activate(0);
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => e.isIntersecting && activate(Number(e.target.dataset.step)));
+    }, { rootMargin: "-45% 0px -45% 0px" });
+    steps.forEach((s) => io.observe(s));
+    d.add(() => io.disconnect());
+
+    // Scroll choreography
+    const scene = scrollScene(root, ({ gsap }) => {
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: "#stage", start: "top top", end: "+=110%", scrub: 0.6, pin: true,
+          onUpdate: (self) => hero?.setProgress(self.progress),
+        },
+      });
+      tl.to(".stage__copy--a", { opacity: 0, y: -60, ease: "power1.in", duration: 0.45 }, 0)
+        .to(".stage__hint", { opacity: 0, duration: 0.1 }, 0)
+        .fromTo(".stage__copy--b", { opacity: 0, y: 60, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.4 }, 0.55);
+
+      brightenHeadlines(gsap);
+
+      gsap.fromTo(".finale__img", { yPercent: -12, scale: 1.12 }, {
+        yPercent: 12, scale: 1, ease: "none",
+        scrollTrigger: { trigger: ".finale", start: "top bottom", end: "bottom top", scrub: true },
+      });
+      gsap.from(".tile", {
+        y: 40, opacity: 0, duration: 0.9, ease: "power3.out", stagger: 0.12,
+        scrollTrigger: { trigger: ".tiles", start: "top 80%" },
+      });
+    });
+    d.add(() => scene.then((c) => c()));
+
+    if (prefersReducedMotion()) root.querySelector(".stage__copy--b")?.classList.add("is-static");
+    return d.run;
   },
 };

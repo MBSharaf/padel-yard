@@ -6,7 +6,7 @@
  */
 import {
   LEVELS, levelOf, LOCATIONS, COURTS, PLAYERS, BADGES, ACCOUNTS, PROGRAMS, COACHES, ACADEMY_STATS,
-  PRODUCTS, NOTIFICATIONS, seedMatches, seedTournaments, dayOffset, toISODate,
+  PRODUCTS, NOTIFICATIONS, OFFERS, seedMatches, seedTournaments, dayOffset, toISODate,
 } from "./data.js";
 
 const DB_KEY = "py.mockdb.v1";
@@ -392,6 +392,7 @@ const routes = [
   }],
 
   ["GET", "/notifications", ({ user }) => requireUser(user) || ok(NOTIFICATIONS)],
+  ["GET", "/offers", () => ok(OFFERS)],
 
   // ---- Admin ----
   ["GET", "/admin/dashboard", ({ user }) => {

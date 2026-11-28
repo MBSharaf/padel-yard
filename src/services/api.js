@@ -74,3 +74,7 @@ export const adminApi = {
   tournaments: () => http.get("/admin/tournaments"),
   createTournament: (payload) => http.post("/admin/tournaments", payload),
 };
+
+export const offersApi = {
+  list: () => http.get("/offers"),
+};
