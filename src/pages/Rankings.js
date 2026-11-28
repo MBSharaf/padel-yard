@@ -1,6 +1,6 @@
 import { html, cx } from "../core/html.js";
 import { navigate } from "../core/router.js";
-import { prefersReducedMotion } from "../core/motion.js";
+import { countUp } from "../core/motion.js";
 import { t, loc, fmt } from "../core/i18n.js";
 import { selectors } from "../core/store.js";
 import { on, disposer, patch } from "../core/dom.js";
@@ -63,20 +63,6 @@ function Table(list) {
     </div>`;
 }
 
-/* Count numbers up from 0 (skipped when the user prefers reduced motion). */
-function countUp(root) {
-  if (prefersReducedMotion()) return;
-  root.querySelectorAll("[data-count]").forEach((el) => {
-    const to = Number(el.dataset.count), t0 = performance.now(), dur = 1200;
-    const step = (now) => {
-      const p = Math.min(1, (now - t0) / dur);
-      el.textContent = fmt.number(Math.round(to * (1 - Math.pow(1 - p, 3))));
-      if (p < 1 && el.isConnected) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  });
-}
-
 export default {
   title: () => t("nav.rankings"),
 
@@ -115,7 +101,7 @@ export default {
         const podium = root.querySelector("#podium");
         patch(podium, showPodium ? Podium(list.slice(0, 3)) : "");
         patch(root.querySelector("#table"), Table(list));
-        countUp(podium);
+        countUp(podium, fmt.number);
       } catch (e) { toastError(e); }
     }
     d.add(on(root, "click", "[data-action=filter]", (_, el) => {

@@ -68,3 +68,26 @@ export function tilt(root, selector = "[data-tilt]", max = 6) {
   root.addEventListener("pointerout", leave);
   return () => { root.removeEventListener("pointermove", move); root.removeEventListener("pointerout", leave); };
 }
+
+/**
+ * Count `[data-count]` numbers up from 0 when they scroll into view.
+ * `format` turns the number into text (e.g. fmt.number). Returns a cleanup function.
+ */
+export function countUp(root, format = String, dur = 1200) {
+  const els = [...root.querySelectorAll("[data-count]")];
+  if (prefersReducedMotion() || !els.length) return () => {};
+  const run = (el) => {
+    const to = Number(el.dataset.count), suffix = el.dataset.suffix || "", t0 = performance.now();
+    const step = (now) => {
+      const p = Math.min(1, (now - t0) / dur);
+      el.textContent = format(Math.round(to * (1 - Math.pow(1 - p, 3)))) + suffix;
+      if (p < 1 && el.isConnected) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (e.isIntersecting) { io.unobserve(e.target); run(e.target); }
+  }), { threshold: 0.4 });
+  els.forEach((el) => io.observe(el));
+  return () => io.disconnect();
+}
