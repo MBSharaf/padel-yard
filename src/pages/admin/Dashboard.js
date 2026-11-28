@@ -60,7 +60,7 @@ export default {
           <div class="table-wrap"><table class="table">
             <thead><tr><th>${t("common.time")}</th><th>${t("common.location")}</th><th>${t("admin.player")}</th><th>${t("booking.total")}</th><th>${t("admin.payment")}</th></tr></thead>
             <tbody>${s.upcoming.map((b) => html`<tr>
-              <td class="ltr">${fmt.time(b.start)}–${fmt.time(b.end)}</td>
+              <td class="trange">${fmt.time(b.start)}–${fmt.time(b.end)}</td>
               <td>${loc(b.location)} · ${loc(b.court)}</td>
               <td>${b.player ? loc(b.player) : "—"}</td>
               <td>${fmt.money(b.price)}</td>

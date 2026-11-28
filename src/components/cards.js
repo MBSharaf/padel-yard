@@ -15,7 +15,7 @@ export function MatchCard(m) {
       </div>
       <div class="card__meta">
         ${Meta(t("common.date"), fmt.date(m.date))}
-        ${Meta(t("common.time"), html`<span class="ltr">${fmt.time(m.start)} – ${fmt.time(m.end)}</span>`)}
+        ${Meta(t("common.time"), html`<span class="trange">${fmt.time(m.start)} – ${fmt.time(m.end)}</span>`)}
         ${Meta(t("common.location"), loc(m.location))}
         ${Meta(t("matches.perPlayer"), fmt.money(m.pricePerPlayer))}
       </div>
@@ -67,7 +67,7 @@ export function BookingRow(b, { cancellable = true } = {}) {
       </div>
       <div style="flex:1;min-width:0">
         <p style="font-weight:600">${loc(b.location)} · ${loc(b.court)}</p>
-        <p class="text-sm muted"><span class="ltr">${fmt.time(b.start)} – ${fmt.time(b.end)}</span> · ${fmt.money(b.price)}</p>
+        <p class="text-sm muted"><span class="trange">${fmt.time(b.start)} – ${fmt.time(b.end)}</span> · ${fmt.money(b.price)}</p>
         <div class="row mt-2" style="gap:var(--sp-2)">${StatusBadge(b.status)} ${StatusBadge(b.paymentStatus)} <span class="badge">${icon("qr", { size: 12 })} ${b.code}</span></div>
       </div>
       ${upcoming && cancellable ? html`<button class="btn btn--ghost btn--sm" data-action="cancel-booking" data-id="${b.id}">${t("common.cancel")}</button>` : ""}

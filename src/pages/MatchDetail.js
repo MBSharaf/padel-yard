@@ -37,7 +37,7 @@ export default {
       <section class="card detail-hero mt-4">
         <div class="row" style="gap:var(--sp-2)">${LevelBadge(m.level)} <span class="badge">${t(`matches.type.${m.type}`)}</span> ${StatusBadge(m.status)}</div>
         <h1 class="page-head__title mt-4" tabindex="-1">${fmt.dateLong(m.date)}</h1>
-        <p class="muted mt-2"><span class="ltr">${fmt.time(m.start)} – ${fmt.time(m.end)}</span> · ${loc(m.location)} · ${loc(m.court)}</p>
+        <p class="muted mt-2"><span class="trange">${fmt.time(m.start)} – ${fmt.time(m.end)}</span> · ${loc(m.location)} · ${loc(m.court)}</p>
         <div class="card__meta" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
           ${Meta(t("matches.perPlayer"), fmt.money(m.pricePerPlayer))}
           ${Meta(t("matches.duration"), t("booking.minutes", { n: m.duration }))}

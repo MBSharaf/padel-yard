@@ -18,6 +18,7 @@ export default {
     refunded: "مسترد", registration_open: "التسجيل مفتوح", upcoming: "قريباً", ongoing: "شغالة دلوقتي",
   },
   home: {
+    courtsCountOne: "ملعب واحد",
     perHour: "/ساعة",
     eyebrow: "بادل يارد · القاهرة", welcomeBack: "أهلاً بيك تاني يا {name}",
     title1: "كل", title2: "ماتش", title3: "بيفرق.",
@@ -38,6 +39,12 @@ export default {
     shopTitle: "استبدل كوبوناتك", shopText: "لبس وأدوات بادل يارد الرسمية، تدفع كاش أو بالكوبونات.", learnMore: "اعرف أكتر",
   },
   booking: {
+    courtsFreeOne: "ملعب واحد فاضي الساعة {time}",
+    durLabel: { 60: "ساعة", 90: "ساعة ونص", 120: "ساعتين" },
+    period: { morning: "الصبح", afternoon: "الضهر", evening: "بالليل" },
+    peakLegend: "وقت ذروة (السعر أعلى)", pickCourt: "اختار الملعب", courtsFree: "{n} ملاعب فاضية الساعة {time}",
+    chooseTime: "اختار الميعاد", perPlayerNote: "حوالي {amount} على كل لاعب لو قسمتوها على 4",
+    dayFullTitle: "اليوم كامل", tryNextDay: "شوف اليوم اللي بعده",
     eyebrow: "حجز الملاعب", title: "احجز ملعب", subtitle: "اختار المكان واليوم والساعة، والدفع والتأكيد بيحصلوا على طول.",
     pickLocation: "اختار المكان", pickDate: "اختار اليوم", pickTime: "اختار الوقت", duration: "المدة", minutes: "{n} دقيقة",
     free: "متاح", peak: "وقت الذروة", taken: "محجوز", freeCount: "{n} ميعاد متاح", panoramic: "بانوراما",
@@ -168,6 +175,7 @@ export default {
   footer: { play: "العب", compete: "نافس", learn: "اتمرن واشتري", account: "حسابك", cairo: "القاهرة، مصر" },
   carousel: { goTo: "روح للشريحة {n}", pause: "إيقاف", play: "تشغيل", prev: "السابق", next: "التالي" },
   home2: {
+    new: "جديد",
     title: "بادل يارد.", titleUser: "جاهز يا {name}؟", lead: "ملاعب بادل في المعادي والمقطم. احجز ملعبك في أقل من دقيقة.",
     title2: "كل ماتش بيفرق.", lead2: "العب، اكسب نقط، واطلع في الترتيب.",
     offersTitle: "عروض الموسم.", allOffers: "كل العروض",

@@ -278,3 +278,36 @@ body.menu-open { overflow: hidden; }
 .offer:hover .offer__img { transform: scale(1.09); }
 .story__steps > .btn { justify-self: start; }
 html, body { overflow-x: clip; }
+
+/* ---- Fixes round 2 ---- */
+/* Chapter nav: photo thumbnails instead of icons */
+.chapters ul { justify-content: flex-start; gap: var(--sp-5); padding-block: var(--sp-8); }
+@media (min-width: 900px) { .chapters ul { justify-content: center; gap: var(--sp-8); } }
+.chapters li { flex-shrink: 0; }
+.chapters a { position: relative; gap: 10px; font-size: 0.8125rem; font-weight: 500; }
+.chapters__thumb { width: 84px; height: 84px; border-radius: 24px; overflow: hidden; display: block; background: var(--charcoal-800); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08); transition: transform 400ms var(--ease-apple), box-shadow 400ms var(--ease-apple); }
+.chapters__thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 700ms var(--ease-apple); }
+.chapters a:hover .chapters__thumb { transform: translateY(-4px); box-shadow: 0 0 0 2px var(--color-accent), 0 14px 30px rgb(255 45 120 / 0.25); }
+.chapters a:hover .chapters__thumb img { transform: scale(1.1); }
+.chapters__new { position: absolute; top: -8px; inset-inline-end: -6px; font-size: 0.65rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--color-accent); color: #fff; }
+
+/* Carousels: controls always centred, bigger touch targets, one slide per swipe on phones */
+.carousel--cards .carousel__controls, .carousel__controls { justify-content: center; margin-top: var(--sp-2); }
+.carousel__btn { width: 44px; height: 44px; }
+.carousel__track { -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; user-select: none; -webkit-user-select: none; }
+.carousel__track img { -webkit-user-drag: none; pointer-events: none; }
+.carousel--hero .carousel__slide { scroll-snap-stop: always; }
+@media (hover: none) { .carousel__track { cursor: auto; } }
+
+/* Story: on phones, no sticky phone over the text: each step shows its own screen */
+.story__mini { display: none; }
+@media (max-width: 899px) {
+  .story__visual { display: none; }
+  .story__steps { gap: var(--sp-12); padding-block: 0; }
+  .story__step { opacity: 1; transform: none; }
+  .story__step .story__num { background: var(--color-accent); border-color: var(--color-accent); }
+  .story__mini { display: block; margin-top: var(--sp-5); }
+  .story__mini .phone__screen { position: relative; inset: auto; opacity: 1; transform: none; border-radius: 28px; padding: 24px 18px; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 24px 50px rgb(0 0 0 / 0.45); max-width: 360px; }
+  .story__mini .phone__loc { height: 90px; flex-shrink: 0; }
+  .phone__check { margin-top: 8px; }
+}

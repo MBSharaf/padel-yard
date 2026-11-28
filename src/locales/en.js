@@ -18,6 +18,7 @@ export default {
     refunded: "Refunded", registration_open: "Registration open", upcoming: "Upcoming", ongoing: "Live now",
   },
   home: {
+    courtsCountOne: "1 court",
     perHour: "/hr",
     eyebrow: "Padel Yard · Cairo", welcomeBack: "Welcome back, {name}",
     title1: "Where every", title2: "match", title3: "means more.",
@@ -38,6 +39,12 @@ export default {
     shopTitle: "Redeem your coupons", shopText: "Official Padel Yard apparel and gear, paid with cash or coupons.", learnMore: "Learn more",
   },
   booking: {
+    courtsFreeOne: "1 court free at {time}",
+    durLabel: { 60: "1 hour", 90: "1.5 hours", 120: "2 hours" },
+    period: { morning: "Morning", afternoon: "Afternoon", evening: "Evening" },
+    peakLegend: "Peak hours (higher price)", pickCourt: "Pick a court", courtsFree: "{n} courts free at {time}",
+    chooseTime: "Choose a time", perPlayerNote: "About {amount} per player if you split it 4 ways",
+    dayFullTitle: "Fully booked", tryNextDay: "Show the next day",
     eyebrow: "Court booking", title: "Book a court", subtitle: "Pick a location, a day and a time. Payment and confirmation happen right away.",
     pickLocation: "Pick a location", pickDate: "Pick a day", pickTime: "Pick a time", duration: "Duration", minutes: "{n} min",
     free: "Available", peak: "Peak hours", taken: "Booked", freeCount: "{n} slots free", panoramic: "Panoramic",
@@ -168,6 +175,7 @@ export default {
   footer: { play: "Play", compete: "Compete", learn: "Train & shop", account: "Account", cairo: "Cairo, Egypt" },
   carousel: { goTo: "Go to slide {n}", pause: "Pause", play: "Play", prev: "Previous", next: "Next" },
   home2: {
+    new: "New",
     title: "Padel Yard.", titleUser: "Ready, {name}?", lead: "Padel courts in Maadi and Mokattam. Book one in under a minute.",
     title2: "Every match counts.", lead2: "Play, earn points, climb the rankings.",
     offersTitle: "This season's offers.", allOffers: "All offers",

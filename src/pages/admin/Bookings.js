@@ -37,7 +37,7 @@ function Table(bookings) {
       <tbody>
         ${bookings.map((b) => html`<tr>
           <td><code>${b.code}</code></td>
-          <td class="ltr">${fmt.time(b.start)}–${fmt.time(b.end)}</td>
+          <td class="trange">${fmt.time(b.start)}–${fmt.time(b.end)}</td>
           <td>${loc(b.court)}</td>
           <td>${b.player ? loc(b.player) : "—"}</td>
           <td>${fmt.money(b.price)}</td>

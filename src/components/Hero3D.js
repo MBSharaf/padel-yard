@@ -141,7 +141,7 @@ export async function mountHero3D(host) {
   scene.add(court);
 
   const state = { progress: 0, px: 0, py: 0, t: 0, raf: 0, running: true };
-  const layout = { x0: 2.3, y0: -0.35, bx: -2.7, by: -0.9, s0: 1 };
+  const layout = { x0: 2.3, y0: -0.35, bx: -2.7, by: -0.9, s0: 1, y1: 1.05, s1: 0.9 };
 
   function resize() {
     const w = host.clientWidth, h = host.clientHeight;
@@ -157,6 +157,8 @@ export async function mountHero3D(host) {
     layout.bx = wide ? -2.7 : -1.4;
     layout.by = wide ? -0.9 : -2.2;
     layout.s0 = wide ? 1 : 0.8;
+    layout.y1 = wide ? 1.05 : 1.3;
+    layout.s1 = wide ? 0.9 : 0.72;
   }
   const ro = new ResizeObserver(resize);
   ro.observe(host);
@@ -183,8 +185,8 @@ export async function mountHero3D(host) {
     racket.rotation.z = 0.32 - e * 0.32 + Math.sin(t * 0.4) * 0.03;
     racket.rotation.x = -0.12 + p * 0.1;
     racket.position.x = lerp(layout.x0, 0, e);
-    racket.position.y = lerp(layout.y0, 1.05, e) + Math.sin(t * 0.9) * 0.08;
-    racket.scale.setScalar(lerp(layout.s0, 0.9, e));
+    racket.position.y = lerp(layout.y0, layout.y1, e) + Math.sin(t * 0.9) * 0.08;
+    racket.scale.setScalar(lerp(layout.s0, layout.s1, e));
 
     // Ball: floats in idle, travels to the racket face, then flies at the camera
     if (p < 0.5) {

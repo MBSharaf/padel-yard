@@ -16,13 +16,13 @@ import { LevelBadge } from "../components/ui.js";
 import { mountHero3D } from "../components/Hero3D.js";
 
 const CHAPTERS = [
-  { to: "/book", ic: "calendar", k: "book" },
-  { to: "/matches", ic: "racket", k: "matches" },
-  { to: "/tournaments", ic: "trophy", k: "tournaments" },
-  { to: "/rankings", ic: "chart", k: "rankings" },
-  { to: "/academy", ic: "academy", k: "academy" },
-  { to: "/offers", ic: "tag", k: "offers" },
-  { to: "/shop", ic: "bag", k: "shop" },
+  { to: "/book", photo: "courtBlue", k: "book" },
+  { to: "/matches", photo: "squad", k: "matches" },
+  { to: "/tournaments", photo: "handshake", k: "tournaments" },
+  { to: "/rankings", photo: "overhead", k: "rankings" },
+  { to: "/academy", photo: "player", k: "academy" },
+  { to: "/offers", photo: "smash", k: "offers", isNew: true },
+  { to: "/shop", photo: "rackets", k: "shop" },
 ];
 
 const OfferSlide = (o) => html`
@@ -46,27 +46,25 @@ const LocationSlide = (l) => html`
     <div class="venue__body">
       <p class="venue__area">${loc(l, "area")}</p>
       <h3 class="venue__name">${loc(l)}</h3>
-      <p class="venue__meta">${t("home.courtsCount", { n: l.courts })} · ${t("home.from")} ${fmt.money(l.offPeakPrice)} ${t("home.perHour")}</p>
+      <p class="venue__meta">${t(l.courts === 1 ? "home.courtsCountOne" : "home.courtsCount", { n: l.courts })} · ${t("home.from")} ${fmt.money(l.offPeakPrice)} ${t("home.perHour")}</p>
       <span class="venue__cta">${t("home.bookHere")} ${icon("chevronRight", { size: 16, className: "flip-rtl" })}</span>
     </div>
   </a>`;
 
+const SCREENS = [
+  () => html`<p class="phone__title">${t("booking.pickLocation")}</p>
+      ${["courtBlue", "fence", "squad"].map((k, i) => html`<div class="phone__loc ${i === 0 ? "is-on" : ""}"><img src="${img(k, 300)}" alt="" loading="lazy" /><span></span></div>`)}`,
+  () => html`<p class="phone__title">${t("booking.pickTime")}</p>
+      <div class="phone__slots">${Array.from({ length: 12 }, (_, i) => html`<span class="${i === 7 ? "is-on" : ""}">${fmt.time(`${String(17 + Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`)}</span>`)}</div>`,
+  () => html`<div class="phone__check">${icon("check", { size: 30 })}</div>
+      <p class="phone__title" style="text-align:center">${t("booking.successTitle")}</p>
+      <div class="phone__ticket"><span>PY-4821</span>${icon("qr", { size: 46 })}</div>`,
+];
+
 const Phone = () => html`
   <div class="phone" aria-hidden="true">
     <div class="phone__notch"></div>
-    <div class="phone__screen" data-screen="0">
-      <p class="phone__title">${t("booking.pickLocation")}</p>
-      ${["courtBlue", "fence", "squad"].map((k, i) => html`<div class="phone__loc ${i === 0 ? "is-on" : ""}"><img src="${img(k, 200)}" alt="" /><span></span></div>`)}
-    </div>
-    <div class="phone__screen" data-screen="1">
-      <p class="phone__title">${t("booking.pickTime")}</p>
-      <div class="phone__slots">${Array.from({ length: 12 }, (_, i) => html`<span class="${i === 7 ? "is-on" : i % 4 === 1 ? "is-off" : ""}">${17 + Math.floor(i / 2)}:${i % 2 ? "30" : "00"}</span>`)}</div>
-    </div>
-    <div class="phone__screen" data-screen="2">
-      <div class="phone__check">${icon("check", { size: 30 })}</div>
-      <p class="phone__title" style="text-align:center">${t("booking.successTitle")}</p>
-      <div class="phone__ticket"><span>PY-4821</span>${icon("qr", { size: 46 })}</div>
-    </div>
+    ${SCREENS.map((s, i) => html`<div class="phone__screen" data-screen="${i}">${s()}</div>`)}
   </div>`;
 
 export default {
@@ -99,7 +97,7 @@ export default {
 
       <nav class="chapters" aria-label="${t("nav.main")}">
         <ul>
-          ${CHAPTERS.map((c) => html`<li><a href="${"#" + c.to}"><span class="chapters__icon">${icon(c.ic)}</span><span>${t(`nav.${c.k}`)}</span></a></li>`)}
+          ${CHAPTERS.map((c) => html`<li><a href="${"#" + c.to}"><span class="chapters__thumb"><img src="${img(c.photo, 240)}" alt="" draggable="false" /></span><span class="chapters__label">${t(`nav.${c.k}`)}</span>${c.isNew ? html`<span class="chapters__new">${t("home2.new")}</span>` : ""}</a></li>`)}
         </ul>
       </nav>
 
@@ -129,6 +127,7 @@ export default {
                 <span class="story__num">${i + 1}</span>
                 <h3>${t(`home2.step${i + 1}`)}</h3>
                 <p>${t(`home2.step${i + 1}Text`)}</p>
+                <div class="story__mini" aria-hidden="true"><div class="phone__screen is-active">${SCREENS[i]()}</div></div>
               </div>`)}
             <a href="#/book" class="btn btn--primary btn--lg">${t("home.ctaBook")}</a>
           </div>
