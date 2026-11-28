@@ -61,3 +61,4 @@ ul { margin: 0; padding: 0; list-style: none; }
 .mt-4 { margin-block-start: var(--sp-4); }
 .mt-6 { margin-block-start: var(--sp-6); }
 .mt-8 { margin-block-start: var(--sp-8); }
+[tabindex="-1"]:focus { outline: none; }
