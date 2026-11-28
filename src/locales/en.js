@@ -172,7 +172,12 @@ export default {
   errors: {
     generic: "Something went wrong. Please try again.", notFound: "Page not found", notFoundText: "This page went out of the court.",
   },
-  footer: { play: "Play", compete: "Compete", learn: "Train & shop", account: "Account", cairo: "Cairo, Egypt" },
+  footer: {
+    ctaTitle: "Ready for your next match?", ctaText: "Book a court in under a minute, or message us and we'll sort it for you.",
+    about: "Padel courts, tournaments and coaching across Maadi and Mokattam. One community, every level.",
+    hours: "Open daily, 8 AM – midnight", follow: "Follow us", soon: "coming soon", soonToast: "Our social accounts are coming soon",
+    sitemap: "Site map", venues: "Our courts", rights: "All rights reserved.", backToTop: "Back to top",
+    play: "Play", compete: "Compete", learn: "Train & shop", account: "Account", cairo: "Cairo, Egypt" },
   carousel: { goTo: "Go to slide {n}", pause: "Pause", play: "Play", prev: "Previous", next: "Next" },
   home2: {
     new: "New",

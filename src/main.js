@@ -4,7 +4,7 @@
 import { startRouter, rerender, parseLocation, navigate } from "./core/router.js";
 import { store, actions, selectors } from "./core/store.js";
 import { applyDocumentLang, t } from "./core/i18n.js";
-import { GlobalNav, Footer, AdminSidebar } from "./components/Layout.js";
+import { GlobalNav, Footer, AdminSidebar, mountFooter } from "./components/Layout.js";
 import { toast } from "./components/feedback.js";
 import { routes } from "./routes.js";
 
@@ -18,13 +18,16 @@ const $ = (id) => document.getElementById(id);
 const FULL_BLEED = new Set(["/"]);
 const BARE = new Set(["/sign-in", "/sign-up"]);
 
+let footerCleanup = () => {};
 function renderShell(path = parseLocation().path) {
   const admin = path.startsWith("/admin");
   const bare = BARE.has(path);
   document.body.dataset.shell = bare ? "bare" : admin ? "admin" : "site";
   $("outlet").className = FULL_BLEED.has(path) || bare ? "outlet outlet--bleed" : "outlet outlet--contained";
   $("chrome-top").innerHTML = bare ? "" : String(admin ? AdminSidebar(path) : GlobalNav(path));
+  footerCleanup();
   $("chrome-bottom").innerHTML = bare || admin ? "" : String(Footer());
+  footerCleanup = bare || admin ? () => {} : mountFooter();
   closeMenu();
 }
 
