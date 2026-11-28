@@ -40,29 +40,73 @@ function setup(el) {
   let playing = Number(el.dataset.autoplay) > 0 && !prefersReducedMotion();
   let visible = true;
 
-  const go = (i, smooth = true) => {
-    index = (i + slides.length) % slides.length;
-    const slide = slides[index];
-    const rtl = getComputedStyle(track).direction === "rtl";
-    const trackBox = track.getBoundingClientRect();
-    const box = slide.getBoundingClientRect();
+  const loop = Number(el.dataset.autoplay) > 0;
+  const isRtl = () => getComputedStyle(track).direction === "rtl";
+
+  // How far (px) the track must scroll so `slide` sits at its snap position (start or centre).
+  const offsetOf = (slide) => {
+    const tb = track.getBoundingClientRect();
+    const b = slide.getBoundingClientRect();
+    if (getComputedStyle(slide).scrollSnapAlign.includes("center")) return (b.left + b.width / 2) - (tb.left + tb.width / 2);
     const pad = parseFloat(getComputedStyle(track).scrollPaddingInlineStart) || 0;
-    const delta = rtl ? box.right - trackBox.right + pad : box.left - trackBox.left - pad;
-    track.scrollBy({ left: delta, behavior: smooth && !prefersReducedMotion() ? "smooth" : "auto" });
-    sync();
+    return isRtl() ? b.right - (tb.right - pad) : b.left - (tb.left + pad);
+  };
+  const maxScroll = () => track.scrollWidth - track.clientWidth;
+  const atStart = () => Math.abs(track.scrollLeft) < 2;
+  const atEnd = () => Math.abs(track.scrollLeft) >= maxScroll() - 2;
+
+  // Quick eased scroll (native smooth scrolling is slow and uneven across browsers).
+  let anim = 0;
+  const animateBy = (delta, smooth) => {
+    cancelAnimationFrame(anim);
+    if (!smooth || Math.abs(delta) < 1) { track.scrollLeft += delta; return; }
+    const from = track.scrollLeft;
+    const t0 = performance.now();
+    const dur = Math.min(520, 300 + Math.abs(delta) * 0.12);
+    track.classList.add("is-animating");
+    const step = (now) => {
+      const p = Math.min(1, (now - t0) / dur);
+      const e = 1 - Math.pow(1 - p, 4); // easeOutQuart
+      track.scrollLeft = from + delta * e;
+      if (p < 1) anim = requestAnimationFrame(step);
+      else { track.classList.remove("is-animating"); sync(); }
+    };
+    anim = requestAnimationFrame(step);
   };
 
-  function sync() {
+  const go = (i, smooth = true) => {
+    if (loop) i = (i + slides.length) % slides.length;
+    else {
+      if (i > index && atEnd()) return;
+      i = Math.max(0, Math.min(slides.length - 1, i));
+    }
+    index = i;
+    animateBy(offsetOf(slides[index]), smooth && !prefersReducedMotion());
+    sync(false);
+  };
+
+  // The slide closest to its snap position is the current one.
+  const nearest = () => {
+    let best = 0, dist = Infinity;
+    slides.forEach((s, i) => { const d = Math.abs(offsetOf(s)); if (d < dist) { dist = d; best = i; } });
+    return best;
+  };
+
+  function sync(measure = true) {
+    if (measure) index = nearest();
     dots.forEach((d, i) => { d.classList.toggle("is-active", i === index); d.setAttribute("aria-selected", String(i === index)); });
-    const atStart = index === 0, atEnd = index >= slides.length - 1;
-    if (!Number(el.dataset.autoplay)) { prevBtn.disabled = atStart; nextBtn.disabled = atEnd; }
+    if (!loop) { prevBtn.disabled = atStart(); nextBtn.disabled = atEnd(); }
   }
 
-  // Track which slide is most visible.
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((e) => { if (e.isIntersecting && e.intersectionRatio > 0.6) { index = slides.indexOf(e.target); sync(); } });
-  }, { root: track, threshold: [0.6] });
-  slides.forEach((s) => io.observe(s));
+  let ticking = false;
+  const onScroll = () => {
+    if (ticking || track.classList.contains("is-animating")) return;
+    ticking = true;
+    requestAnimationFrame(() => { ticking = false; sync(); });
+  };
+  track.addEventListener("scroll", onScroll, { passive: true });
+  const onResize = () => sync();
+  window.addEventListener("resize", onResize);
 
   // Pause autoplay when the carousel is offscreen.
   const vis = new IntersectionObserver(([e]) => { visible = e.isIntersecting; schedule(); });
@@ -90,7 +134,7 @@ function setup(el) {
     else if (e.target.closest("[data-play]")) setPlaying(!playing);
   };
   const onKey = (e) => {
-    const rtl = getComputedStyle(track).direction === "rtl";
+    const rtl = isRtl();
     if (e.key === "ArrowRight") { e.preventDefault(); go(index + (rtl ? -1 : 1)); }
     if (e.key === "ArrowLeft") { e.preventDefault(); go(index + (rtl ? 1 : -1)); }
   };
@@ -98,9 +142,9 @@ function setup(el) {
 
   // Mouse drag (touch already scrolls natively).
   let drag = null;
-  const down = (e) => { if (e.pointerType !== "mouse") return; drag = { x: e.clientX, left: track.scrollLeft, moved: false }; track.classList.add("is-dragging"); };
+  const down = (e) => { if (e.pointerType !== "mouse") return; cancelAnimationFrame(anim); track.classList.remove("is-animating"); drag = { x: e.clientX, left: track.scrollLeft, moved: false }; track.classList.add("is-dragging"); };
   const moveDrag = (e) => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 4) drag.moved = true; track.scrollLeft = drag.left - dx; };
-  const up = () => { if (!drag) return; track.classList.remove("is-dragging"); const moved = drag.moved; drag = null; if (moved) { track.classList.add("was-dragged"); setTimeout(() => track.classList.remove("was-dragged"), 0); setPlaying(false); go(index); } };
+  const up = () => { if (!drag) return; track.classList.remove("is-dragging"); const moved = drag.moved; drag = null; if (moved) { track.classList.add("was-dragged"); setTimeout(() => track.classList.remove("was-dragged"), 0); setPlaying(false); go(nearest()); } };
   const cancelClickAfterDrag = (e) => { if (track.classList.contains("was-dragged")) e.preventDefault(); };
 
   el.addEventListener("click", onClick);
@@ -117,7 +161,8 @@ function setup(el) {
   setPlaying(playing);
   sync();
   return () => {
-    clearInterval(timer); io.disconnect(); vis.disconnect();
+    clearInterval(timer); cancelAnimationFrame(anim); vis.disconnect();
+    window.removeEventListener("resize", onResize);
     el.removeEventListener("click", onClick);
     window.removeEventListener("pointermove", moveDrag);
     window.removeEventListener("pointerup", up);

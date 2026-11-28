@@ -124,14 +124,28 @@ body.menu-open { overflow: hidden; }
 .band__title { font-size: var(--fs-display); font-weight: 700; line-height: 1.05; max-width: 18ch; }
 
 /* ---------------- Carousel ---------------- */
-.carousel { --gutter: max(var(--sp-5), calc((100vw - var(--content-max)) / 2 + var(--sp-5))); }
+.carousel { container-type: inline-size; --gutter: max(var(--sp-5), calc((100cqw - var(--content-max)) / 2 + var(--sp-5))); }
 .carousel__track { display: flex; gap: var(--sp-5); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); padding: var(--sp-2) var(--gutter) var(--sp-6); scrollbar-width: none; overscroll-behavior-x: contain; cursor: grab; }
 .carousel__track::-webkit-scrollbar { display: none; }
 .carousel__track.is-dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+.carousel__track.is-animating { scroll-snap-type: none; }
 .carousel__track.is-dragging * { pointer-events: none; }
 .carousel__slide { scroll-snap-align: start; flex: 0 0 auto; }
-.carousel--cards .carousel__slide { width: min(82vw, 380px); }
-.carousel--hero .carousel__slide { width: min(88vw, 1080px); }
+.carousel--cards .carousel__slide { width: min(82cqw, 380px); }
+/* Hero: the active slide sits in the middle of the page, neighbours peek on both sides. */
+.carousel--hero { --slide-w: min(88cqw, 1080px); }
+.carousel--hero .carousel__track { padding-inline: calc((100cqw - var(--slide-w)) / 2); scroll-padding-inline: 0; }
+.carousel--hero .carousel__slide { width: var(--slide-w); scroll-snap-align: center; transition: opacity 500ms var(--ease-apple), transform 500ms var(--ease-apple); }
+/* Cards on larger screens: a centred row inside the content column, 2 or 3 per view, soft edges. */
+@media (min-width: 900px) {
+  .carousel--cards .carousel__track {
+    max-width: var(--content-max); margin-inline: auto; padding-inline: var(--sp-5); scroll-padding-inline: var(--sp-5);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--sp-5), #000 calc(100% - var(--sp-5)), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 var(--sp-5), #000 calc(100% - var(--sp-5)), transparent);
+  }
+  .carousel--cards .carousel__slide { width: calc((100% - var(--sp-5)) / 2); }
+}
+@media (min-width: 1140px) { .carousel--cards .carousel__slide { width: calc((100% - 2 * var(--sp-5)) / 3); } }
 .carousel__controls { max-width: var(--content-max); margin-inline: auto; padding-inline: var(--sp-5); display: flex; align-items: center; justify-content: center; gap: var(--sp-3); }
 .carousel--cards .carousel__controls { justify-content: flex-end; }
 .carousel__dots { display: flex; gap: 10px; padding: 10px 16px; border-radius: var(--radius-pill); background: rgb(255 255 255 / 0.08); backdrop-filter: blur(10px); }
