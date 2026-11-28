@@ -74,7 +74,17 @@ Dates: `date` = `"YYYY-MM-DD"`, times = `"HH:mm"` (club local time, Africa/Cairo
 | GET | `/academy/stats`, `/academy/programs`, `/academy/coaches` |
 | POST | `/academy/trials`: `{ name, phone, time, experience, coachId?, programId? }` |
 | GET | `/shop/products` |
-| POST | `/shop/orders` 🔒 `{ productId, size?, payWith: "coupons"|"cash" }` → `{ order, coupons }` (422 `insufficient_coupons`) |
+| GET | `/shop/products/{id}` → product + `related[]` |
+| POST | `/shop/promo` `{ code, subtotal }` → `{ code, type: "percent"|"fixed"|"shipping", value? }` (404 `invalid_promo`, 422 `promo_min`) |
+| POST | `/shop/orders` (guests allowed; 🔒 for `payment: "coupons"`) `{ items: [{ productId, option?, qty }], contact: { name, phone, email? }, fulfillment: { method: "delivery", area, address, notes? } \| { method: "pickup", locationId }, payment: "cod"\|"card"\|"instapay"\|"coupons", promo? }` → `{ order, coupons? }`. Server re-prices everything (subtotal, discount, shipping: 60 EGP, free over 2,000 or pickup) and decrements stock. Errors: 409 `out_of_stock`, 422 `insufficient_coupons`, 404 `invalid_promo` |
+| GET | `/shop/orders` 🔒 → my orders, newest first |
+| GET | `/shop/orders/{id}` → order (id is unguessable; guests use it for tracking) |
+| GET | `/admin/orders` 🛡️ → all orders |
+| PATCH | `/admin/orders/{id}` 🛡️ `{ status: "placed"\|"confirmed"\|"shipped"\|"ready"\|"delivered"\|"cancelled" }` → order (cancel restocks; delivered marks COD as paid) |
+
+Order: `{ id, number: "PY-01001", lines: [{ productId, name, nameAr, image, option, qty, price, coupons }], totals: { subtotal, discount, shipping, total, promo, couponsUsed? }, payment, paid, fulfillment, contact, status, history: [{ status, at }], createdAt }`.
+Product: `{ id, category, name, nameAr, desc, descAr, price, compareAt?, coupons, stock, rating, reviews, sold, isNew?, images[], options?: { size|weight: string[] }, specs: [key, value][] }`.
+Card payments: the real backend should create a payment session with the gateway (e.g. Paymob) and return its redirect URL; the mock marks card orders paid immediately.
 | GET | `/notifications` 🔒 |
 
 ## Admin (role = admin)

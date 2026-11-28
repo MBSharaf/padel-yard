@@ -6,6 +6,7 @@ import { store, actions, selectors } from "./core/store.js";
 import { applyDocumentLang, t } from "./core/i18n.js";
 import { GlobalNav, Footer, AdminSidebar, mountFooter } from "./components/Layout.js";
 import { toast } from "./components/feedback.js";
+import { mountCartDrawer, refreshCart, closeCart } from "./components/CartDrawer.js";
 import { routes } from "./routes.js";
 
 const app = document.getElementById("app");
@@ -29,6 +30,8 @@ function renderShell(path = parseLocation().path) {
   $("chrome-bottom").innerHTML = bare || admin ? "" : String(Footer());
   footerCleanup = bare || admin ? () => {} : mountFooter();
   closeMenu();
+  closeCart();
+  refreshCart();
 }
 
 /* ---- Mobile menu ---- */
@@ -78,6 +81,7 @@ store.subscribe((s) => {
 });
 
 applyDocumentLang();
+mountCartDrawer();
 startRouter({
   routes,
   outlet: $("outlet"),

@@ -6,7 +6,7 @@
  */
 import {
   LEVELS, levelOf, LOCATIONS, COURTS, PLAYERS, BADGES, ACCOUNTS, PROGRAMS, COACHES, ACADEMY_STATS,
-  PRODUCTS, NOTIFICATIONS, OFFERS, seedMatches, seedTournaments, dayOffset, toISODate,
+  PRODUCTS, PROMO_CODES, SHIPPING, NOTIFICATIONS, OFFERS, seedMatches, seedTournaments, dayOffset, toISODate,
 } from "./data.js";
 
 const DB_KEY = "py.mockdb.v1";
@@ -73,6 +73,7 @@ function freshDb() {
     tournaments: seedTournaments(),
     coupons: { "p-me": 34 },
     orders: [],
+    stock: {},
     trials: [],
     courts: COURTS.map((c) => ({ ...c })),
   };
@@ -89,6 +90,7 @@ function loadDb() {
       fresh.matches.push(...db.matches.filter((m) => m.source === "app"));
       fresh.coupons = db.coupons;
       fresh.orders = db.orders;
+      fresh.stock = db.stock || {};
       fresh.courts = db.courts;
       return fresh;
     }
@@ -97,6 +99,8 @@ function loadDb() {
 }
 
 let db = loadDb();
+db.stock ||= {};
+db.orders = (db.orders || []).filter((o) => Array.isArray(o.lines));
 const save = () => localStorage.setItem(DB_KEY, JSON.stringify(db));
 save();
 export const resetMockDb = () => { db = freshDb(); save(); };
@@ -191,6 +195,33 @@ function availability({ locationId, date, duration = "90" }) {
 /* ---------- routes ---------- */
 const requireUser = (user) => (user ? null : fail(401, "auth_required", "Sign in required"));
 const requireAdmin = (user) => (user?.role === "admin" ? null : fail(403, "forbidden", "Admin only"));
+
+/* ---- Shop helpers ---- */
+const ORDER_STATUSES = ["placed", "confirmed", "shipped", "ready", "delivered", "cancelled"];
+const stockOf = (id) => db.stock[id] ?? PRODUCTS.find((p) => p.id === id)?.stock ?? 0;
+const productDto = (p) => ({ ...p, stock: stockOf(p.id) });
+function priceOrder(lines, method, promoCode) {
+  const subtotal = lines.reduce((s, l) => s + l.price * l.qty, 0);
+  let shipping = method === "pickup" || subtotal >= SHIPPING.freeOver ? 0 : SHIPPING.fee;
+  let discount = 0, promo = null;
+  if (promoCode) {
+    const code = String(promoCode).trim().toUpperCase();
+    const p = PROMO_CODES[code];
+    if (!p) return { error: fail(404, "invalid_promo", "This code is not valid") };
+    if (p.minSubtotal && subtotal < p.minSubtotal) return { error: fail(422, "promo_min", `Minimum order ${p.minSubtotal}`) };
+    if (p.type === "percent") discount = Math.round(subtotal * p.value / 100);
+    if (p.type === "fixed") discount = Math.min(p.value, subtotal);
+    if (p.type === "shipping") shipping = 0;
+    promo = code;
+  }
+  return { subtotal, discount, shipping, total: subtotal - discount + shipping, promo };
+}
+const orderDto = (o) => ({
+  ...o,
+  fulfillment: o.fulfillment.method === "pickup"
+    ? { ...o.fulfillment, location: (({ id, name, nameAr, area, areaAr }) => ({ id, name, nameAr, area, areaAr }))(locationById(o.fulfillment.locationId)) }
+    : o.fulfillment,
+});
 
 const routes = [
   // ---- Auth ----
@@ -376,19 +407,83 @@ const routes = [
   }],
 
   // ---- Shop ----
-  ["GET", "/shop/products", () => ok(PRODUCTS)],
+  ["GET", "/shop/products", () => ok(PRODUCTS.map(productDto))],
+  ["GET", "/shop/products/:id", ({ params }) => {
+    const p = PRODUCTS.find((x) => x.id === params.id);
+    if (!p) return fail(404, "not_found", "Product not found");
+    const related = PRODUCTS.filter((x) => x.id !== p.id && x.category === p.category)
+      .concat(PRODUCTS.filter((x) => x.category !== p.category).sort((a, b) => b.sold - a.sold))
+      .slice(0, 8).map(productDto);
+    return ok({ ...productDto(p), related });
+  }],
+  ["POST", "/shop/promo", ({ body }) => {
+    const code = String(body?.code || "").trim().toUpperCase();
+    const promo = PROMO_CODES[code];
+    if (!promo) return fail(404, "invalid_promo", "This code is not valid");
+    if (promo.minSubtotal && (body.subtotal || 0) < promo.minSubtotal) return fail(422, "promo_min", `Minimum order ${promo.minSubtotal}`);
+    return ok({ code, ...promo });
+  }],
   ["POST", "/shop/orders", ({ body, user }) => {
-    const denied = requireUser(user); if (denied) return denied;
-    const product = PRODUCTS.find((p) => p.id === body.productId);
-    if (!product) return fail(404, "not_found", "Product not found");
-    if (body.payWith === "coupons") {
-      const bal = db.coupons[user.playerId] || 0;
-      if (bal < product.coupons) return fail(422, "insufficient_coupons", "Not enough coupons");
-      db.coupons[user.playerId] = bal - product.coupons;
+    const items = Array.isArray(body?.items) ? body.items : [];
+    if (!items.length) return fail(400, "validation", "Cart is empty");
+    if (!body.contact?.name || !body.contact?.phone) return fail(400, "validation", "Name and phone are required");
+    const method = body.fulfillment?.method === "pickup" ? "pickup" : "delivery";
+    if (method === "delivery" && (!body.fulfillment.area || !body.fulfillment.address)) return fail(400, "validation", "Delivery address is required");
+    if (method === "pickup" && !locationById(body.fulfillment.locationId)) return fail(400, "validation", "Choose a pickup location");
+
+    const lines = [];
+    for (const it of items) {
+      const p = PRODUCTS.find((x) => x.id === it.productId);
+      if (!p) return fail(404, "not_found", "Product not found");
+      const qty = Math.max(1, Math.min(10, Number(it.qty) || 1));
+      if (stockOf(p.id) < qty) return fail(409, "out_of_stock", `${p.name} is out of stock`);
+      lines.push({ productId: p.id, name: p.name, nameAr: p.nameAr, image: p.images[0], option: it.option || null, qty, price: p.price, coupons: p.coupons });
     }
-    const order = { id: uid("ord"), productId: product.id, size: body.size, payWith: body.payWith, status: "placed", createdAt: new Date().toISOString() };
+    const totals = priceOrder(lines, method, body.promo);
+    if (totals.error) return totals.error;
+
+    const payment = ["cod", "card", "instapay", "coupons"].includes(body.payment) ? body.payment : "cod";
+    if (payment === "coupons") {
+      const denied = requireUser(user); if (denied) return denied;
+      const need = lines.reduce((s, l) => s + l.coupons * l.qty, 0);
+      const bal = db.coupons[user.playerId] || 0;
+      if (bal < need) return fail(422, "insufficient_coupons", "Not enough coupons");
+      db.coupons[user.playerId] = bal - need;
+      totals.couponsUsed = need;
+    }
+    lines.forEach((l) => { db.stock[l.productId] = stockOf(l.productId) - l.qty; });
+    const order = {
+      id: uid("ord"), number: `PY-${String(1000 + db.orders.length + 1).padStart(5, "0")}`,
+      userId: user?.id || null, playerId: user?.playerId || null,
+      lines, totals, payment, paid: payment === "card" || payment === "coupons",
+      fulfillment: method === "pickup"
+        ? { method, locationId: body.fulfillment.locationId }
+        : { method, area: body.fulfillment.area, address: body.fulfillment.address, notes: body.fulfillment.notes || "" },
+      contact: { name: body.contact.name, phone: body.contact.phone, email: body.contact.email || "" },
+      status: "placed", history: [{ status: "placed", at: new Date().toISOString() }], createdAt: new Date().toISOString(),
+    };
     db.orders.push(order); save();
-    return ok({ order, coupons: db.coupons[user.playerId] || 0 }, 201);
+    return ok({ order: orderDto(order), coupons: user ? db.coupons[user.playerId] || 0 : undefined }, 201);
+  }],
+  ["GET", "/shop/orders", ({ user }) => requireUser(user) || ok(db.orders.filter((o) => o.userId === user.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map(orderDto))],
+  ["GET", "/shop/orders/:id", ({ params }) => {
+    // Anyone with the order id can see it (it is unguessable): guests land here after checkout.
+    const o = db.orders.find((x) => x.id === params.id);
+    return o ? ok(orderDto(o)) : fail(404, "not_found", "Order not found");
+  }],
+  ["GET", "/admin/orders", ({ user }) => requireAdmin(user) || ok([...db.orders].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map(orderDto))],
+  ["PATCH", "/admin/orders/:id", ({ user, params, body }) => {
+    const denied = requireAdmin(user); if (denied) return denied;
+    const o = db.orders.find((x) => x.id === params.id);
+    if (!o) return fail(404, "not_found", "Order not found");
+    if (!ORDER_STATUSES.includes(body?.status)) return fail(400, "validation", "Unknown status");
+    if (o.status === "cancelled") return fail(409, "conflict", "Order is cancelled");
+    if (body.status === "cancelled") o.lines.forEach((l) => { db.stock[l.productId] = stockOf(l.productId) + l.qty; });
+    o.status = body.status;
+    if (body.status === "delivered" && o.payment === "cod") o.paid = true;
+    o.history.push({ status: body.status, at: new Date().toISOString() });
+    save();
+    return ok(orderDto(o));
   }],
 
   ["GET", "/notifications", ({ user }) => requireUser(user) || ok(NOTIFICATIONS)],

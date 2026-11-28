@@ -28,6 +28,7 @@ const ADMIN_NAV = [
   { to: "/admin/bookings", key: "adminBookings", icon: "calendar" },
   { to: "/admin/courts", key: "adminCourts", icon: "settings" },
   { to: "/admin/players", key: "adminPlayers", icon: "users" },
+  { to: "/admin/orders", key: "adminOrders", icon: "bag" },
   { to: "/admin/tournaments", key: "adminTournaments", icon: "trophy" },
 ];
 
@@ -56,6 +57,7 @@ export function GlobalNav(path) {
           ${user
             ? html`<a class="gnav__avatar" href="${user.role === "admin" ? "#/admin" : "#/profile"}" aria-label="${t("nav.profile")}">${initials(user.name)}</a>`
             : html`<a class="gnav__icon" href="#/sign-in" aria-label="${t("nav.signIn")}">${icon("user")}</a>`}
+          <button class="gnav__icon gnav__cart" data-action="cart-open" aria-label="${t("nav.cart")}">${icon("bag")}<span class="gnav__badge" data-cart-count hidden>0</span></button>
           <a href="#/book" class="gnav__cta">${t("nav.bookShort")}</a>
           <button class="gnav__burger" data-action="menu" aria-label="${t("nav.menu")}" aria-expanded="false"><span></span><span></span></button>
         </div>
@@ -65,6 +67,7 @@ export function GlobalNav(path) {
       <ul>
         <li><a href="#/">${t("nav.home")}</a></li>
         ${SITE_NAV.map((n) => html`<li><a href="${"#" + n.to}">${t(`nav.${n.key}`)}</a></li>`)}
+        ${user ? html`<li><a href="#/orders">${t("nav.myOrders")}</a></li>` : ""}
         ${user ? html`<li><a href="${user.role === "admin" ? "#/admin" : "#/profile"}">${user.role === "admin" ? t("nav.dashboard") : t("nav.profile")}</a></li>` : html`<li><a href="#/sign-in">${t("nav.signIn")}</a></li>`}
       </ul>
       <div class="mmenu__foot">

@@ -12,3 +12,6 @@ export const config = {
   MOCK_LATENCY_MS: 250,
   WHATSAPP_NUMBER: "201090101765",
 };
+
+/** Store delivery rules shown in the UI (PLACEHOLDER values; the server re-checks them at checkout). */
+export const SHIPPING = { fee: 60, freeOver: 2000, areas: ["maadi", "mokattam", "nasrCity", "newCairo", "heliopolis", "zamalek", "dokki", "sheikhZayed", "october"] };

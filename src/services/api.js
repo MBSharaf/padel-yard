@@ -57,7 +57,13 @@ export const academyApi = {
 
 export const shopApi = {
   products: () => http.get("/shop/products"),
-  order: (payload) => http.post("/shop/orders", payload),
+  product: (id) => http.get(`/shop/products/${id}`),
+  promo: (code, subtotal) => http.post("/shop/promo", { code, subtotal }),
+  checkout: (payload) => http.post("/shop/orders", payload),
+  orders: () => http.get("/shop/orders"),
+  order: (id) => http.get(`/shop/orders/${id}`),
+  adminOrders: () => http.get("/admin/orders"),
+  setOrderStatus: (id, status) => http.patch(`/admin/orders/${id}`, { status }),
 };
 
 export const notificationsApi = {

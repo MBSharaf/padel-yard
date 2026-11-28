@@ -178,17 +178,84 @@ export const COACHES = [
 // PLACEHOLDER — the live site currently renders these as 0.
 export const ACADEMY_STATS = { playersTrained: 450, coaches: COACHES.length, courts: COURTS.length, years: 3 };
 
-/* ---------- Shop ---------- */
+/* ---------- Shop ----------
+ * PLACEHOLDER catalogue: names, prices, stock and photos are examples until the club confirms them.
+ * price / compareAt in EGP; coupons = price when redeemed with reward coupons.
+ */
+export const PRODUCT_CATEGORIES = ["rackets", "balls", "apparel", "shoes", "bags", "accessories"];
+
 export const PRODUCTS = [
-  { id: "sh1", name: "Performance Tee", nameAr: "تيشيرت الأداء", category: "apparel", price: 650, coupons: 60, sizes: ["S", "M", "L", "XL"], tone: "#ff2d78" },
-  { id: "sh2", name: "Match Shorts", nameAr: "شورت الماتش", category: "apparel", price: 550, coupons: 50, sizes: ["S", "M", "L", "XL"], tone: "#d4d4da" },
-  { id: "sh3", name: "Yard Hoodie", nameAr: "هودي يارد", category: "apparel", price: 1200, coupons: 110, sizes: ["M", "L", "XL"], tone: "#2b2b31" },
-  { id: "sh4", name: "Yard Cap", nameAr: "كاب يارد", category: "apparel", price: 350, coupons: 30, tone: "#ff2d78" },
-  { id: "sh5", name: "Overgrip ×3", nameAr: "أوفر جريب ×3", category: "gear", price: 150, coupons: 15, tone: "#d4d4da" },
-  { id: "sh6", name: "Ball Tube ×3", nameAr: "علبة كور ×3", category: "gear", price: 300, coupons: 25, tone: "#f59e0b" },
-  { id: "sh7", name: "Wristbands", nameAr: "رستات", category: "gear", price: 180, coupons: 15, tone: "#2b2b31" },
-  { id: "sh8", name: "Padel Bag", nameAr: "شنطة بادل", category: "gear", price: 1500, coupons: 140, tone: "#ff2d78" },
+  { id: "sh-r1", category: "rackets", name: "Yard Pro Carbon", nameAr: "يارد برو كاربون", price: 6500, compareAt: 7500, coupons: 600, stock: 6, rating: 4.9, reviews: 42, sold: 120, isNew: true,
+    images: ["pOrange", "pRacketBall", "pRacketsBlue"], options: { weight: ["355g", "365g", "375g"] },
+    desc: "Full 12K carbon face with a diamond shape for maximum power. Made for advanced attacking players.",
+    descAr: "وش كاربون 12K كامل وشكل دايموند لأقصى قوة. معمول للاعيبة الهجوم المتقدمين.",
+    specs: [["shape", "diamond"], ["face", "12K carbon"], ["core", "EVA soft"], ["level", "advanced"]] },
+  { id: "sh-r2", category: "rackets", name: "Yard Control 3K", nameAr: "يارد كنترول 3K", price: 4800, coupons: 450, stock: 14, rating: 4.7, reviews: 31, sold: 96,
+    images: ["pRacketsBlue", "pRackets", "pRacketBall"], options: { weight: ["355g", "365g"] },
+    desc: "Round shape and a wide sweet spot. The balance between control and power for intermediate players.",
+    descAr: "شكل دائري ومنطقة ضرب واسعة. التوازن بين التحكم والقوة للاعيبة المستوى المتوسط.",
+    specs: [["shape", "round"], ["face", "3K carbon"], ["core", "EVA medium"], ["level", "intermediate"]] },
+  { id: "sh-r3", category: "rackets", name: "Yard Starter", nameAr: "يارد ستارتر", price: 2200, compareAt: 2600, coupons: 200, stock: 3, rating: 4.6, reviews: 58, sold: 210,
+    images: ["pRacketBall", "pOrange"],
+    desc: "Light and forgiving fibreglass racket. The perfect first racket.",
+    descAr: "مضرب فايبر جلاس خفيف ومريح. أحسن أول مضرب.",
+    specs: [["shape", "round"], ["face", "fibreglass"], ["core", "EVA soft"], ["level", "beginner"]] },
+  { id: "sh-b1", category: "balls", name: "Tour Balls ×3", nameAr: "كور تور ×3", price: 300, coupons: 25, stock: 120, rating: 4.8, reviews: 140, sold: 860,
+    images: ["pBall", "pBallsGreen"],
+    desc: "Pressurised tournament balls, consistent bounce on every court.", descAr: "كور بطولات مضغوطة، نطة ثابتة على كل الملاعب.",
+    specs: [["pack", "3"], ["type", "pressurised"]] },
+  { id: "sh-b2", category: "balls", name: "Ball Box ×24", nameAr: "كرتونة كور ×24", price: 2200, compareAt: 2400, coupons: 190, stock: 18, rating: 4.9, reviews: 22, sold: 75,
+    images: ["pBallsGreen", "pBall"],
+    desc: "8 tubes of tour balls for clubs, academies and weekly groups.", descAr: "8 علب كور تور للنوادي والأكاديميات وجروبات الأسبوع.",
+    specs: [["pack", "24"], ["type", "pressurised"]] },
+  { id: "sh-a1", category: "apparel", name: "Performance Tee", nameAr: "تيشيرت الأداء", price: 650, coupons: 60, stock: 40, rating: 4.7, reviews: 64, sold: 300, isNew: true,
+    images: ["pTee", "pTeeWorn", "pTeeFlat"], options: { size: ["S", "M", "L", "XL"] },
+    desc: "Breathable quick-dry fabric that stays light through long matches.", descAr: "قماش بيتنفس وبينشف بسرعة، خفيف طول الماتش.",
+    specs: [["fabric", "polyester"], ["fit", "regular"]] },
+  { id: "sh-a2", category: "apparel", name: "Yard Hoodie", nameAr: "هودي يارد", price: 1200, coupons: 110, stock: 9, rating: 4.8, reviews: 37, sold: 140,
+    images: ["pHoodie"], options: { size: ["M", "L", "XL"] },
+    desc: "Heavy cotton hoodie for evening sessions and the walk home.", descAr: "هودي قطن تقيل للحصص بالليل وللمشوار بعد الماتش.",
+    specs: [["fabric", "cotton"], ["fit", "relaxed"]] },
+  { id: "sh-a3", category: "apparel", name: "Training Joggers", nameAr: "بنطلون تمرين", price: 900, compareAt: 1100, coupons: 85, stock: 0, rating: 4.5, reviews: 19, sold: 88,
+    images: ["pJoggers"], options: { size: ["S", "M", "L", "XL"] },
+    desc: "Tapered joggers with stretch for warm-ups.", descAr: "بنطلون ضيق من تحت ومطاط للتسخين.",
+    specs: [["fabric", "polyester"], ["fit", "slim"]] },
+  { id: "sh-a4", category: "apparel", name: "Yard Cap", nameAr: "كاب يارد", price: 350, coupons: 30, stock: 25, rating: 4.6, reviews: 45, sold: 190,
+    images: ["pCap"],
+    desc: "Lightweight cap that keeps the sun out on outdoor courts.", descAr: "كاب خفيف بيحميك من الشمس في الملاعب المكشوفة.",
+    specs: [["fit", "adjustable"]] },
+  { id: "sh-s1", category: "shoes", name: "Court Grip Shoes", nameAr: "حذاء كورت جريب", price: 3900, compareAt: 4500, coupons: 360, stock: 11, rating: 4.7, reviews: 28, sold: 64, isNew: true,
+    images: ["pShoes"], options: { size: ["40", "41", "42", "43", "44", "45"] },
+    desc: "Herringbone sole made for sand-filled artificial grass.", descAr: "نعل هيرنج بون معمول للنجيلة الصناعية اللي فيها رمل.",
+    specs: [["sole", "herringbone"], ["level", "all"]] },
+  { id: "sh-g1", category: "bags", name: "Padel Bag", nameAr: "شنطة بادل", price: 1500, coupons: 140, stock: 7, rating: 4.8, reviews: 33, sold: 102,
+    images: ["pBag", "pBagGear"],
+    desc: "Fits 3 rackets, a thermal pocket and a shoe compartment.", descAr: "بتشيل 3 مضارب، جيب حراري ومكان للحذاء.",
+    specs: [["capacity", "3"]] },
+  { id: "sh-x1", category: "accessories", name: "Overgrip ×3", nameAr: "أوفر جريب ×3", price: 150, coupons: 15, stock: 200, rating: 4.7, reviews: 88, sold: 540,
+    images: ["pBagGear"],
+    desc: "Tacky, sweat-absorbing overgrips.", descAr: "أوفر جريب لازق وبيمتص العرق.", specs: [["pack", "3"]] },
+  { id: "sh-x2", category: "accessories", name: "Steel Bottle", nameAr: "زمزمية ستيل", price: 450, coupons: 40, stock: 30, rating: 4.6, reviews: 21, sold: 77,
+    images: ["pBottle", "pBottleSilver"],
+    desc: "Double-wall steel bottle that keeps water cold for 12 hours.", descAr: "زمزمية ستيل دبل بتحافظ على المية ساقعة 12 ساعة.",
+    specs: [["capacity", "750ml"]] },
+  { id: "sh-x3", category: "accessories", name: "Sport Socks ×3", nameAr: "شرابات رياضية ×3", price: 250, coupons: 20, stock: 60, rating: 4.5, reviews: 30, sold: 150,
+    images: ["pSocks"], options: { size: ["39-42", "43-46"] },
+    desc: "Cushioned socks that prevent blisters.", descAr: "شرابات مبطنة بتمنع الفقاقيع.", specs: [["pack", "3"]] },
+  { id: "sh-x4", category: "accessories", name: "Wristbands", nameAr: "رستات", price: 180, coupons: 15, stock: 45, rating: 4.4, reviews: 16, sold: 90,
+    images: ["pFlatLay"],
+    desc: "Terry wristbands to keep your grip dry.", descAr: "رستات فوطة عشان إيدك تفضل ناشفة.", specs: [["pack", "2"]] },
 ];
+
+/** PLACEHOLDER promo codes for the mock server. */
+export const PROMO_CODES = {
+  YARD10: { type: "percent", value: 10 },
+  WELCOME100: { type: "fixed", value: 100, minSubtotal: 1000 },
+  FREESHIP: { type: "shipping" },
+};
+
+/** PLACEHOLDER delivery rules (EGP). */
+export const SHIPPING = { fee: 60, freeOver: 2000, areas: ["maadi", "mokattam", "nasrCity", "newCairo", "heliopolis", "zamalek", "dokki", "sheikhZayed", "october"] };
 
 export const NOTIFICATIONS = [
   { id: "n1", type: "match", text: "A Level D match near you needs 2 players tomorrow", textAr: "في ماتش مستوى D قريب منك محتاج لاعبين بكرة", link: "/matches/m1", at: dayOffset(0) },

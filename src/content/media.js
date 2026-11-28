@@ -21,6 +21,26 @@ const IDS = {
   reach: "photo-1646651105426-e8c8ee9badde",       // player reaching for the ball
   orange: "photo-1612534847738-b3af9bc31f0c",      // orange and blue racket
   ball: "photo-1541744573515-478c959628a0",        // ball on court
+  // Shop product photos (placeholders until the club shoots its own products)
+  pOrange: "photo-1612534847738-b3af9bc31f0c",
+  pRacketBall: "photo-1657704358775-ed705c7388d2",
+  pRacketsBlue: "photo-1646649853517-e2f75cde1908",
+  pRackets: "photo-1658723826297-fe4d1b1e6600",
+  pBall: "photo-1510697963685-53101e615777",
+  pBallsGreen: "photo-1785703531263-f43b0bb3fcf8",
+  pTee: "photo-1581655353564-df123a1eb820",
+  pTeeWorn: "photo-1521572163474-6864f9cf17ab",
+  pTeeFlat: "photo-1620799139507-2a76f79a2f4d",
+  pHoodie: "photo-1581655353466-d5ad6765dd37",
+  pJoggers: "photo-1576188973526-0e5d7047b0cf",
+  pCap: "photo-1737666636073-f15d9762cf83",
+  pShoes: "photo-1595341888016-a392ef81b7de",
+  pBag: "photo-1672223303533-05fddcbf6e6c",
+  pBagGear: "photo-1769911112258-47da2e8eee67",
+  pBottle: "photo-1544003484-3cd181d17917",
+  pBottleSilver: "photo-1664714628878-9d2aa898b9e3",
+  pSocks: "photo-1631024724206-6ccc65ab31bd",
+  pFlatLay: "photo-1522897355400-c4fdec73d979",
 };
 
 export const img = (key, w) => U(IDS[key] || IDS.rally, w);

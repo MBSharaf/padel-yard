@@ -142,8 +142,14 @@ function setup(el) {
 
   // Mouse drag (touch already scrolls natively).
   let drag = null;
-  const down = (e) => { if (e.pointerType !== "mouse") return; cancelAnimationFrame(anim); track.classList.remove("is-animating"); drag = { x: e.clientX, left: track.scrollLeft, moved: false }; track.classList.add("is-dragging"); };
-  const moveDrag = (e) => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 4) drag.moved = true; track.scrollLeft = drag.left - dx; };
+  const down = (e) => { if (e.pointerType !== "mouse") return; cancelAnimationFrame(anim); track.classList.remove("is-animating"); drag = { x: e.clientX, left: track.scrollLeft, moved: false }; };
+  const moveDrag = (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    // Only a real drag disables clicks inside the slides; a plain click must reach buttons/links.
+    if (!drag.moved && Math.abs(dx) > 4) { drag.moved = true; track.classList.add("is-dragging"); }
+    if (drag.moved) track.scrollLeft = drag.left - dx;
+  };
   const up = () => { if (!drag) return; track.classList.remove("is-dragging"); const moved = drag.moved; drag = null; if (moved) { track.classList.add("was-dragged"); setTimeout(() => track.classList.remove("was-dragged"), 0); setPlaying(false); go(nearest()); } };
   const cancelClickAfterDrag = (e) => { if (track.classList.contains("was-dragged")) e.preventDefault(); };
 
