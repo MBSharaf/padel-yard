@@ -1,0 +1,11 @@
+{
+  "name": "Padel Yard",
+  "short_name": "Padel Yard",
+  "start_url": "./#/",
+  "display": "standalone",
+  "background_color": "#0d0d0f",
+  "theme_color": "#ff2d78",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [{ "src": "assets/img/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

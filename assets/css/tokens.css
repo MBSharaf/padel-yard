@@ -1,0 +1,98 @@
+/* ==========================================================================
+   Design tokens — Padel Yard
+   Palette rule 60 / 30 / 10:
+     60% Charcoal  (فحمي)       — backgrounds, surfaces
+     30% Silver    (فضي)        — text, borders, secondary surfaces
+     10% Hot Pink  (زهري فاقع)   — CTAs, active states, highlights ONLY
+   These variables map 1:1 to a future React theme / Tailwind config.
+   ========================================================================== */
+:root {
+  /* Brand */
+  --pink-500: #ff2d78;           /* RGB 255 45 120 */
+  --pink-400: #ff5c97;
+  --pink-600: #e01562;
+  --pink-alpha-12: rgb(255 45 120 / 0.12);
+  --pink-alpha-24: rgb(255 45 120 / 0.24);
+
+  --charcoal-950: #0d0d0f;
+  --charcoal-900: #141417;
+  --charcoal-850: #1a1a1e;
+  --charcoal-800: #212126;
+  --charcoal-700: #2b2b31;
+  --charcoal-600: #3a3a42;
+
+  --silver-50:  #f5f5f7;
+  --silver-100: #e6e6ea;
+  --silver-200: #d4d4da;
+  --silver-300: #b8b8c0;
+  --silver-400: #9a9aa4;
+  --silver-500: #7c7c86;
+
+  /* Skill level colours (kept from the existing system) */
+  --level-d: #22c55e;
+  --level-c: #3b82f6;
+  --level-b: #f59e0b;
+  --level-a: #ef4444;
+
+  /* Semantic */
+  --color-bg: var(--charcoal-950);
+  --color-surface: var(--charcoal-900);
+  --color-surface-2: var(--charcoal-850);
+  --color-surface-3: var(--charcoal-800);
+  --color-border: var(--charcoal-700);
+  --color-border-strong: var(--charcoal-600);
+  --color-text: var(--silver-50);
+  --color-text-muted: var(--silver-300);
+  --color-text-subtle: var(--silver-500);
+  --color-accent: var(--pink-500);
+  --color-accent-hover: var(--pink-400);
+  --color-accent-press: var(--pink-600);
+  --color-on-accent: #ffffff;
+  --color-success: #22c55e;
+  --color-warning: #f59e0b;
+  --color-danger: #ef4444;
+
+  /* Typography */
+  --font-sans: "Readex Pro", "Segoe UI", Tahoma, sans-serif;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.375rem;
+  --fs-2xl: 1.75rem;
+  --fs-3xl: clamp(2rem, 4vw, 2.75rem);
+  --fs-hero: clamp(2.5rem, 6vw, 4.5rem);
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  /* Spacing (4px scale) */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.25rem;
+  --sp-6: 1.5rem;
+  --sp-8: 2rem;
+  --sp-10: 2.5rem;
+  --sp-12: 3rem;
+  --sp-16: 4rem;
+
+  /* Radius / shadow / motion */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+  --shadow-card: 0 10px 30px rgb(0 0 0 / 0.35);
+  --shadow-glow: 0 8px 28px rgb(255 45 120 / 0.35);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur: 220ms;
+
+  /* Layout */
+  --sidebar-w: 248px;
+  --bottombar-h: 64px;
+  --content-max: 1180px;
+}
