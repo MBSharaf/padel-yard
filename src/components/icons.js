@@ -8,6 +8,7 @@ const P = {
   home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11h14V9"/><path d="M10 20v-6h4v6"/>',
   calendar: '<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
   racket: '<ellipse cx="10" cy="9" rx="6.5" ry="6.5"/><path d="m14.5 13.5 6 6"/><circle cx="8" cy="8" r=".6" fill="currentColor"/><circle cx="11" cy="7" r=".6" fill="currentColor"/><circle cx="9.5" cy="11" r=".6" fill="currentColor"/><circle cx="12.5" cy="10" r=".6" fill="currentColor"/>',
+  crown: '<path d="m3 8 4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8Z"/>',
   trophy: '<path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8M9 18h6"/>',
   chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   bag: '<path d="M5 8h14l-1 13H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
