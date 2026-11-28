@@ -51,20 +51,26 @@ const LocationSlide = (l) => html`
     </div>
   </a>`;
 
+/* Mock booking screens. Each plays a short animation when it gets `.is-play`. */
 const SCREENS = [
-  () => html`<p class="phone__title">${t("booking.pickLocation")}</p>
-      ${["courtBlue", "fence", "squad"].map((k, i) => html`<div class="phone__loc ${i === 0 ? "is-on" : ""}"><img src="${img(k, 300)}" alt="" loading="lazy" /><span></span></div>`)}`,
+  (locations) => html`<p class="phone__title">${t("booking.pickLocation")}</p>
+      ${locations.slice(0, 3).map((l, i) => html`
+        <div class="phone__loc ${i === 0 ? "is-on" : ""}" style="${"--i:" + i}">
+          <img src="${locationImg(l.id, 400)}" alt="" loading="lazy" />
+          <div class="phone__locText"><b>${loc(l)}</b><small>${loc(l, "area")}</small></div>
+          ${i === 0 ? html`<span class="phone__tick">${icon("check", { size: 14 })}</span>` : ""}
+        </div>`)}`,
   () => html`<p class="phone__title">${t("booking.pickTime")}</p>
-      <div class="phone__slots">${Array.from({ length: 12 }, (_, i) => html`<span class="${i === 7 ? "is-on" : ""}">${fmt.time(`${String(17 + Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`)}</span>`)}</div>`,
+      <div class="phone__slots">${Array.from({ length: 12 }, (_, i) => html`<span class="${i === 7 ? "is-on" : ""}" style="${"--i:" + i}">${fmt.time(`${String(17 + Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`)}</span>`)}</div>`,
   () => html`<div class="phone__check">${icon("check", { size: 30 })}</div>
       <p class="phone__title" style="text-align:center">${t("booking.successTitle")}</p>
       <div class="phone__ticket"><span>PY-4821</span>${icon("qr", { size: 46 })}</div>`,
 ];
 
-const Phone = () => html`
+const Phone = (locations) => html`
   <div class="phone" aria-hidden="true">
     <div class="phone__notch"></div>
-    ${SCREENS.map((s, i) => html`<div class="phone__screen" data-screen="${i}">${s()}</div>`)}
+    ${SCREENS.map((s, i) => html`<div class="phone__screen" data-screen="${i}">${s(locations)}</div>`)}
   </div>`;
 
 export default {
@@ -119,7 +125,7 @@ export default {
 
       <section class="story" id="story">
         <div class="story__inner">
-          <div class="story__visual">${Phone()}</div>
+          <div class="story__visual">${Phone(locations)}</div>
           <div class="story__steps">
             <h2 class="band__title" data-brighten>${t("home2.storyTitle")}</h2>
             ${[0, 1, 2].map((i) => html`
@@ -127,7 +133,7 @@ export default {
                 <span class="story__num">${i + 1}</span>
                 <h3>${t(`home2.step${i + 1}`)}</h3>
                 <p>${t(`home2.step${i + 1}Text`)}</p>
-                <div class="story__mini" aria-hidden="true"><div class="phone__screen is-active">${SCREENS[i]()}</div></div>
+                <div class="story__mini" aria-hidden="true"><div class="phone__screen is-active">${SCREENS[i](locations)}</div></div>
               </div>`)}
             <a href="#/book" class="btn btn--primary btn--lg">${t("home.ctaBook")}</a>
           </div>
@@ -208,10 +214,21 @@ export default {
 
     // Story: the active step drives which phone screen shows (works without GSAP too).
     const steps = [...root.querySelectorAll(".story__step")];
-    const screens = [...root.querySelectorAll(".phone__screen")];
+    const screens = [...root.querySelectorAll(".phone .phone__screen")];
+    const minis = [...root.querySelectorAll(".story__mini .phone__screen")];
+    const motion = !prefersReducedMotion();
+    // Restart the screen's CSS animation (remove, force a reflow, add again).
+    const play = (el) => { el.classList.remove("is-play"); void el.offsetWidth; el.classList.add("is-play"); };
+    if (motion) [...screens, ...minis].forEach((s) => s.classList.add("is-armed"));
+    let current = -1;
     const activate = (i) => {
+      if (i === current) return;
+      current = i;
       steps.forEach((s, j) => s.classList.toggle("is-active", j === i));
-      screens.forEach((s, j) => s.classList.toggle("is-active", j === i));
+      screens.forEach((s, j) => {
+        s.classList.toggle("is-active", j === i);
+        if (j === i && motion) play(s); else s.classList.remove("is-play");
+      });
     };
     activate(0);
     const io = new IntersectionObserver((entries) => {
@@ -219,6 +236,17 @@ export default {
     }, { rootMargin: "-45% 0px -45% 0px" });
     steps.forEach((s) => io.observe(s));
     d.add(() => io.disconnect());
+
+    // Phones: each step has its own mini screen; play it when it is well inside the viewport,
+    // reset it once it has fully left so it replays on the way back.
+    const mio = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.intersectionRatio >= 0.45) { if (!e.target.classList.contains("is-play")) play(e.target); }
+        else if (!e.isIntersecting) e.target.classList.remove("is-play");
+      });
+    }, { threshold: [0, 0.45] });
+    if (motion) minis.forEach((m) => mio.observe(m));
+    d.add(() => mio.disconnect());
 
     // Scroll choreography
     const scene = scrollScene(root, ({ gsap }) => {

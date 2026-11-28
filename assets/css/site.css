@@ -194,10 +194,32 @@ body.menu-open { overflow: hidden; }
 .phone__screen { position: absolute; inset: 12px; border-radius: 36px; background: var(--charcoal-900); padding: 64px 18px 18px; display: flex; flex-direction: column; gap: 12px; opacity: 0; transform: scale(0.96); transition: opacity 500ms var(--ease-apple), transform 500ms var(--ease-apple); }
 .phone__screen.is-active { opacity: 1; transform: none; }
 .phone__title { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; }
-.phone__loc { position: relative; height: 110px; border-radius: 16px; overflow: hidden; border: 2px solid transparent; }
-.phone__loc img { width: 100%; height: 100%; object-fit: cover; }
-.phone__loc span { position: absolute; inset-inline-start: 10px; bottom: 10px; width: 60%; height: 10px; border-radius: 5px; background: rgb(255 255 255 / 0.85); }
+.phone__loc { position: relative; height: 110px; border-radius: 16px; overflow: hidden; border: 2px solid transparent; flex-shrink: 0; }
+.phone__loc img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.phone__loc::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(0 0 0 / 0.75), transparent 65%); }
+.phone__locText { position: absolute; inset-inline: 12px; bottom: 10px; z-index: 1; display: grid; line-height: 1.25; }
+.phone__locText b { font-family: var(--font-display); font-size: 0.85rem; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.phone__locText small { font-size: 0.7rem; color: var(--silver-300); }
+.phone__tick { position: absolute; top: 8px; inset-inline-end: 8px; z-index: 1; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--color-accent); color: #fff; }
 .phone__loc.is-on { border-color: var(--color-accent); }
+
+/* Screen animations: `.is-armed` hides the parts, `.is-play` runs them in. */
+.phone__screen.is-armed:not(.is-play) :is(.phone__title, .phone__loc, .phone__slots span, .phone__check, .phone__ticket, .phone__tick) { opacity: 0; }
+.is-play .phone__title { animation: ph-rise 500ms var(--ease-apple) both; }
+.is-play .phone__loc { animation: ph-rise 650ms var(--ease-apple) both; animation-delay: calc(150ms + var(--i, 0) * 130ms); }
+.is-play .phone__loc.is-on { animation: ph-rise 650ms var(--ease-apple) 150ms both, ph-select 700ms ease 900ms both; }
+.is-play .phone__tick { animation: ph-pop 450ms var(--ease-apple) 1250ms both; }
+.is-play .phone__slots span { animation: ph-pop 400ms var(--ease-apple) both; animation-delay: calc(120ms + var(--i, 0) * 45ms); }
+.is-play .phone__slots span.is-on { animation: ph-pop 400ms var(--ease-apple) calc(120ms + var(--i, 0) * 45ms) both, ph-pick 700ms ease 1000ms both; }
+.is-play .phone__check { animation: ph-check 700ms var(--ease-apple) 100ms both; }
+.is-play .phone__check + .phone__title { animation-delay: 450ms; }
+.is-play .phone__ticket { animation: ph-rise 650ms var(--ease-apple) 650ms both; }
+@keyframes ph-rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes ph-pop { from { opacity: 0; transform: scale(0.6); } 70% { transform: scale(1.08); } }
+@keyframes ph-select { from { border-color: transparent; box-shadow: 0 0 0 0 rgb(255 45 120 / 0.5); } 60% { box-shadow: 0 0 0 8px rgb(255 45 120 / 0); } to { border-color: var(--color-accent); } }
+@keyframes ph-pick { from { background: var(--charcoal-800); box-shadow: 0 0 0 0 rgb(255 45 120 / 0.55); } 60% { box-shadow: 0 0 0 8px rgb(255 45 120 / 0); } to { background: var(--color-accent); } }
+@keyframes ph-check { from { opacity: 0; transform: scale(0.3) rotate(-40deg); } 60% { transform: scale(1.12) rotate(0); } }
+@media (prefers-reduced-motion: reduce) { .phone__screen * { animation: none !important; } }
 .phone__slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .phone__slots span { text-align: center; padding: 12px 0; border-radius: 12px; background: var(--charcoal-800); font-size: 0.8rem; direction: ltr; }
 .phone__slots .is-on { background: var(--color-accent); }
@@ -308,6 +330,6 @@ html, body { overflow-x: clip; }
   .story__step .story__num { background: var(--color-accent); border-color: var(--color-accent); }
   .story__mini { display: block; margin-top: var(--sp-5); }
   .story__mini .phone__screen { position: relative; inset: auto; opacity: 1; transform: none; border-radius: 28px; padding: 24px 18px; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 24px 50px rgb(0 0 0 / 0.45); max-width: 360px; }
-  .story__mini .phone__loc { height: 90px; flex-shrink: 0; }
+  .story__mini .phone__loc { height: 84px; }
   .phone__check { margin-top: 8px; }
 }
